@@ -4,7 +4,7 @@ const PrivacyPolicyContent = () => {
   return (
     <div className="space-y-6 text-sm">
       <section className="text-xs text-muted-foreground">
-        <p><strong>Last updated:</strong> October 16, 2026</p>
+        <p><strong>Last updated:</strong> December 19, 2026</p>
       </section>
 
       <section>
@@ -29,7 +29,7 @@ const PrivacyPolicyContent = () => {
           <li><strong>Activity Data:</strong> Workout history, weight entries, completed exercises, workout plans</li>
           <li><strong>Technical Data:</strong> Device and browser type, last login date, and anonymous usage statistics</li>
         </ul>
-        <p className="mt-2">We do not ask for medical conditions or diagnoses. Food allergy and body-pain fields are optional and are described in Section 4(b).</p>
+        <p className="mt-2">Your fitness profile can also include your age and gender, which are optional and used to make workouts and calorie targets more accurate. We never require medical conditions or diagnoses. The food allergy, body-pain and personal condition fields are optional and are described in Section 4(b).</p>
       </section>
 
       <section>
@@ -46,7 +46,7 @@ const PrivacyPolicyContent = () => {
           </div>
           <div>
             <p className="font-semibold">b) Optional health-related information (Article 9(2)(a) GDPR – explicit consent):</p>
-            <p className="mt-1">Food allergies and body-pain selections may be considered health data. Providing them is entirely optional and QuickFit works without them. If you choose to enter them, they are used only to filter meals and exercises for you. You can remove them at any time in your profile. Users under 16 should only enter this information with the agreement of a parent or guardian.</p>
+            <p className="mt-1">Food allergies, body-pain selections and the optional personal condition note in your fitness profile may be considered health data. Providing them is entirely optional and QuickFit works without them. If you choose to enter them, they are used only to adapt meals, exercises and plans for you. A condition note is sent to our AI provider once to work out these adjustments, and the result is stored with your profile. You can remove them at any time in your profile. Users under 16 should only enter this information with the agreement of a parent or guardian.</p>
           </div>
           <div>
             <p className="font-semibold">c) Consent (Article 6(1)(a) GDPR):</p>
@@ -123,7 +123,7 @@ const PrivacyPolicyContent = () => {
         <ul className="list-disc pl-6 mt-2 space-y-1">
           <li><strong>Required:</strong> Email address and name, to create an account</li>
           <li><strong>Optional:</strong> Fitness profile and nutrition preferences – needed for personalised plans</li>
-          <li><strong>Optional:</strong> Food allergies and body-pain information – never required</li>
+          <li><strong>Optional:</strong> Age, gender, food allergies, body-pain information and a personal condition note – never required</li>
         </ul>
       </section>
 

@@ -1,14 +1,17 @@
 // Comprehensive nutrition calculation utilities based on scientific formulas
 // Using Mifflin-St Jeor equation for BMR and evidence-based macro distributions
 
+import { activeCondition, normalizeGender } from '../lib/trainingProfile';
+
 export interface NutritionProfile {
   weight: number; // in kg
   height: number; // in cm
   goalWeight?: number; // in kg
   bodyType: string; // 'Ectomorph', 'Mesomorph', 'Endomorph'
   workoutDaysPerWeek: number;
-  age?: number; // optional, defaults to 30 if not provided
-  gender?: 'male' | 'female'; // optional, defaults to male if not provided
+  age?: number | null; // optional, defaults to 30 if not provided
+  gender?: 'male' | 'female' | 'other' | null; // optional, defaults to male if not provided
+  calorieAdjustPercent?: number; // from the user's saved condition, -10 to 10
 }
 
 export interface MacroTargets {
@@ -29,10 +32,11 @@ export const calculateBMR = (
   weight: number,
   height: number,
   age: number = 30,
-  gender: 'male' | 'female' = 'male'
+  gender: 'male' | 'female' | 'other' = 'male'
 ): number => {
   const baseBMR = 10 * weight + 6.25 * height - 5 * age;
-  return gender === 'male' ? baseBMR + 5 : baseBMR - 161;
+  // "Other" uses the midpoint of the two published constants (+5 and -161)
+  return baseBMR + (gender === 'male' ? 5 : gender === 'female' ? -161 : -78);
 };
 
 /**
@@ -101,9 +105,11 @@ export const calculateMacros = (
   let proteinPercent: number;
   let carbsPercent: number;
   let fatsPercent: number;
+  // Profiles store body types in lower case
+  bodyType = (bodyType || '').toLowerCase();
 
   // Body type specific macro ratios
-  if (bodyType === 'Ectomorph') {
+  if (bodyType === 'ectomorph') {
     // Ectomorphs: Fast metabolism, need more carbs
     if (goalType === 'bulking') {
       proteinPercent = 0.30;
@@ -118,7 +124,7 @@ export const calculateMacros = (
       carbsPercent = 0.45;
       fatsPercent = 0.25;
     }
-  } else if (bodyType === 'Mesomorph') {
+  } else if (bodyType === 'mesomorph') {
     // Mesomorphs: Balanced metabolism, even macro distribution
     if (goalType === 'bulking') {
       proteinPercent = 0.30;
@@ -171,29 +177,86 @@ export const calculateMacros = (
  * Uses scientific formulas and body type specific recommendations
  */
 export const calculateNutritionTargets = (profile: NutritionProfile): MacroTargets & { goalType: string } => {
+  const age = profile.age && profile.age > 0 ? profile.age : 30;
+  const gender = profile.gender ?? 'male';
+
   // Step 1: Calculate BMR using Mifflin-St Jeor
-  const bmr = calculateBMR(
-    profile.weight,
-    profile.height,
-    profile.age,
-    profile.gender
-  );
+  const bmr = calculateBMR(profile.weight, profile.height, age, gender);
 
   // Step 2: Calculate TDEE based on activity level
   const tdee = calculateTDEE(bmr, profile.workoutDaysPerWeek);
 
   // Step 3: Adjust calories based on goal
-  const { targetCalories, goalType } = adjustCaloriesForGoal(
+  const { targetCalories: goalCalories, goalType } = adjustCaloriesForGoal(
     tdee,
     profile.weight,
     profile.goalWeight
   );
 
-  // Step 4: Calculate macro distribution
+  // Step 4: Personal safety limits
+  let targetCalories = goalCalories;
+  // Under 18 the body is still growing: never more than a 250 kcal deficit
+  if (age < 18) targetCalories = Math.max(targetCalories, tdee - 250);
+  // Saved condition: small, bounded change
+  const adjust = Math.min(10, Math.max(-10, profile.calorieAdjustPercent ?? 0));
+  targetCalories = Math.round(targetCalories * (1 + adjust / 100));
+  // Never below the commonly used minimum daily intake
+  targetCalories = Math.max(targetCalories, gender === 'female' ? 1200 : 1500);
+
+  // Step 5: Calculate macro distribution
   const macros = calculateMacros(targetCalories, profile.bodyType, goalType);
+
+  // From 60 on, at least 1.2 g protein per kg helps keep muscle; the extra comes out of carbs
+  const proteinFloor = Math.round(profile.weight * 1.2);
+  if (age >= 60 && macros.protein < proteinFloor) {
+    macros.carbs = Math.max(0, macros.carbs - (proteinFloor - macros.protein));
+    macros.protein = proteinFloor;
+  }
 
   return {
     ...macros,
     goalType
   };
+};
+
+type NutritionSource = {
+  weight: number;
+  height: number;
+  goal_weight?: number | null;
+  body_type?: string[] | string | null;
+  workout_days_per_week: number;
+  age?: number | null;
+  gender?: string | null;
+  health_condition?: string | null;
+  condition_guidance?: unknown;
+};
+
+const firstBodyType = (bodyType: NutritionSource['body_type']): string => {
+  if (Array.isArray(bodyType)) return bodyType[0] ?? '';
+  if (typeof bodyType === 'string' && bodyType.startsWith('[')) {
+    try { return JSON.parse(bodyType)[0] ?? ''; } catch { return bodyType; }
+  }
+  return bodyType ?? '';
+};
+
+/** Nutrition targets for a saved fitness profile, including age, gender and saved condition. */
+export const nutritionTargetsForProfile = (profile: NutritionSource) =>
+  calculateNutritionTargets({
+    weight: profile.weight,
+    height: profile.height,
+    goalWeight: profile.goal_weight || undefined,
+    bodyType: firstBodyType(profile.body_type),
+    workoutDaysPerWeek: profile.workout_days_per_week,
+    age: profile.age,
+    gender: normalizeGender(profile.gender),
+    calorieAdjustPercent: activeCondition(profile)?.calorieAdjustPercent ?? 0,
+  });
+
+/** Targets as they were calculated before age and gender existed; used to recognise auto-saved goals. */
+export const legacyNutritionTargets = (profile: NutritionSource) => {
+  const bmr = calculateBMR(profile.weight, profile.height, 30, 'male');
+  const { targetCalories, goalType } = adjustCaloriesForGoal(
+    calculateTDEE(bmr, profile.workout_days_per_week), profile.weight, profile.goal_weight || undefined
+  );
+  return { ...calculateMacros(targetCalories, 'endomorph', goalType), goalType };
 };

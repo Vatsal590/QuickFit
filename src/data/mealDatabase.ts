@@ -573,3 +573,11 @@ export function filterAllergies(meals: MealData[], allergies: string[]): MealDat
     });
   });
 }
+
+// Leaves out meals whose name contains a word to avoid for the user's saved condition.
+// A preference, not an allergy: if nothing would be left, the original list is kept.
+export function preferWithoutFoods(meals: MealData[], words: string[]): MealData[] {
+  if (words.length === 0) return meals;
+  const kept = meals.filter(meal => !words.some(word => meal.name.toLowerCase().includes(word)));
+  return kept.length > 0 ? kept : meals;
+}

@@ -15,13 +15,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from '@/contexts/TranslationContext';
 import { toast as sonnerToast } from 'sonner';
-import { mealDatabase, filterVegetarian, filterVegan, filterAllergies, filterByCookTime, MealData } from '@/data/mealDatabase';
+import { mealDatabase, filterVegetarian, filterVegan, filterAllergies, preferWithoutFoods, filterByCookTime, MealData } from '@/data/mealDatabase';
 import NutritionGoals from '@/components/fitness/NutritionGoals';
 import { activityTracker } from '@/utils/activityTracker';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { calculateNutritionTargets } from '@/utils/nutritionCalculations';
+import { nutritionTargetsForProfile } from '@/utils/nutritionCalculations';
+import { activeCondition } from '@/lib/trainingProfile';
 import { setCoachContext, compactContext } from '@/lib/coachContext';
 import { rememberFact } from '@/lib/memory';
 
@@ -42,6 +43,8 @@ interface MealPlan {
 
 const DietPlan = () => {
   const { profile, updateProfile } = useFitnessProfile();
+  const condition = activeCondition(profile);
+  const avoidFoods = condition?.avoidFoods ?? [];
   const { toast } = useToast();
   const { user } = useAuth();
   const { t, language } = useTranslation();
@@ -153,15 +156,8 @@ const DietPlan = () => {
       if (goalsError && goalsError.code !== 'PGRST116') throw goalsError;
 
       // Calculate scientifically accurate nutrition targets based on user profile
-      const nutritionTargets = calculateNutritionTargets({
-        weight: profile.weight,
-        height: profile.height,
-        goalWeight: profile.goal_weight || undefined,
-        bodyType: Array.isArray(profile.body_type) ? profile.body_type[0] : profile.body_type,
-        workoutDaysPerWeek: profile.workout_days_per_week,
-        age: 30, // Default age if not in profile
-        gender: 'male' // Default gender if not in profile
-      });
+      // Uses age, gender and the saved condition from the fitness profile
+      const nutritionTargets = nutritionTargetsForProfile(profile);
 
       // Use custom goals if set in Food Tracker, otherwise use calculated targets
       const targetCalories = goalsData?.daily_calories 
@@ -326,7 +322,7 @@ const DietPlan = () => {
     }
 
     // Sort by protein density and return all unique snacks
-    const uniqueSnacks = Array.from(new Map(allSnacks.map(s => [s.name, s])).values());
+    const uniqueSnacks = preferWithoutFoods(Array.from(new Map(allSnacks.map(s => [s.name, s])).values()), avoidFoods);
     return uniqueSnacks.sort((a, b) => (b.protein / b.calories) - (a.protein / a.calories));
   };
 
@@ -384,7 +380,7 @@ const DietPlan = () => {
     }
     
     // Remove duplicates by name
-    const uniqueMeals = Array.from(new Map(allMeals.map(m => [m.name, m])).values());
+    const uniqueMeals = preferWithoutFoods(Array.from(new Map(allMeals.map(m => [m.name, m])).values()), avoidFoods);
     
     // Sort by protein content
     return uniqueMeals.sort((a, b) => {
@@ -489,7 +485,7 @@ const DietPlan = () => {
     snacks = filterAllergies(snacks, allergies);
 
     // Sort by protein density
-    return [...snacks].sort((a, b) => (b.protein / b.calories) - (a.protein / a.calories)).slice(0, 10);
+    return [...preferWithoutFoods(snacks, avoidFoods)].sort((a, b) => (b.protein / b.calories) - (a.protein / a.calories)).slice(0, 10);
   };
 
   // Intelligently adjust meals to match ALL macro targets (calories, protein, carbs, fats)
@@ -1090,6 +1086,11 @@ const DietPlan = () => {
                   <Badge key={allergy} variant="destructive">{allergy}</Badge>
                 ))}
               </div>
+            )}
+            {condition && (condition.dietNote || condition.summary) && (
+              <p className="rounded-xl bg-fitness-primary/10 px-3 py-2 text-sm text-foreground">
+                💡 {condition.dietNote || condition.summary}
+              </p>
             )}
           </div>
         </CardContent>

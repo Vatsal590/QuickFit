@@ -122,15 +122,19 @@ export type Database = {
       }
       fitness_profiles: {
         Row: {
+          age: number | null
           available_equipment: string[]
           body_type: string
           breakfast_cook_time: string | null
+          condition_guidance: Json | null
           created_at: string
           diet_preferences: string[] | null
           dinner_cook_time: string | null
           fitness_goal: string
           food_allergies: string[] | null
+          gender: string | null
           goal_weight: number | null
+          health_condition: string | null
           height: number
           id: string
           lunch_cook_time: string | null
@@ -142,15 +146,19 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age?: number | null
           available_equipment?: string[]
           body_type: string
           breakfast_cook_time?: string | null
+          condition_guidance?: Json | null
           created_at?: string
           diet_preferences?: string[] | null
           dinner_cook_time?: string | null
           fitness_goal: string
           food_allergies?: string[] | null
+          gender?: string | null
           goal_weight?: number | null
+          health_condition?: string | null
           height: number
           id?: string
           lunch_cook_time?: string | null
@@ -161,15 +169,19 @@ export type Database = {
           workout_days_per_week: number
         }
         Update: {
+          age?: number | null
           available_equipment?: string[]
           body_type?: string
           breakfast_cook_time?: string | null
+          condition_guidance?: Json | null
           created_at?: string
           diet_preferences?: string[] | null
           dinner_cook_time?: string | null
           fitness_goal?: string
           food_allergies?: string[] | null
+          gender?: string | null
           goal_weight?: number | null
+          health_condition?: string | null
           height?: number
           id?: string
           lunch_cook_time?: string | null

@@ -14,6 +14,8 @@ import { Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { BodyPain } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import { activityTracker } from '@/utils/activityTracker';
+import { useTranslation } from '@/contexts/TranslationContext';
+import { personalTraining, personalNotes, allowsExercise, adjustPlanVolume, planPhase, TrainingAdjustments } from '@/lib/trainingProfile';
 
 interface WorkoutPlanGeneratorProps {
   isOpen: boolean;
@@ -25,6 +27,8 @@ interface WorkoutPlanGeneratorProps {
 const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: WorkoutPlanGeneratorProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { t } = useTranslation();
+  const notes = personalNotes(personalTraining(profile), t);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedPains, setSelectedPains] = useState<BodyPain[]>([]);
 
@@ -116,7 +120,7 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
 
       toast({
         title: "Plan generated successfully!",
-        description: adaptation?.reason ?? "Your personalized 30-day workout plan is ready to use."
+        description: [adaptation?.reason, ...notes].filter(Boolean).join(' ') || "Your personalized 30-day workout plan is ready to use."
       });
 
       window.dispatchEvent(new CustomEvent('planGenerated'));
@@ -178,12 +182,27 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
                 <CardContent className="space-y-2 text-sm">
                   <div><strong>Goal:</strong> {capitalizeWords(profile.fitness_goal)}</div>
                   <div><strong>Body Type:</strong> {Array.isArray(profile.body_type) ? profile.body_type.join(', ') : profile.body_type}</div>
+                  {profile.age ? <div><strong>{t('Age')}:</strong> {profile.age}</div> : null}
+                  {profile.gender ? <div><strong>{t('Gender')}:</strong> {t(profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1))}</div> : null}
                   <div><strong>Height:</strong> {profile.height}cm</div>
                   <div><strong>Weight:</strong> {profile.weight}kg</div>
                   <div><strong>Workout Days:</strong> {profile.workout_days_per_week} per week</div>
                   <div><strong>Available Equipment:</strong> {profile.available_equipment.join(', ')}</div>
                 </CardContent>
               </Card>
+
+              {notes.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">{t('Personalised for you')}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                      {notes.map(note => <li key={note}>{note}</li>)}
+                    </ul>
+                  </CardContent>
+                </Card>
+              )}
 
               <Card>
                 <CardHeader>
@@ -247,6 +266,7 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
 const generatePersonalizedPlan = (profile: FitnessProfile, bodyPains: BodyPain[] = []) => {
   const { fitness_goal, workout_days_per_week, available_equipment } = profile;
   const dailyWorkouts: any[] = [];
+  const personal = personalTraining(profile);
 
   // Define workout splits based on days per week - ensuring equal muscle group targeting
   const getWorkoutSplit = (days: number) => {
@@ -278,7 +298,7 @@ const generatePersonalizedPlan = (profile: FitnessProfile, bodyPains: BodyPain[]
     const dayOfWeek = ((day - 1) % 7) + 1;
     if (workoutDays.includes(dayOfWeek)) {
       const focusArea = workoutSplit[workoutIndex % workoutSplit.length];
-      const workout = generateDayWorkout(day, profile, bodyPains, focusArea);
+      const workout = generateDayWorkout(day, profile, bodyPains, focusArea, personal);
       dailyWorkouts.push({ day, isRestDay: false, workout, completed: false });
       workoutIndex++;
     } else {
@@ -289,11 +309,12 @@ const generatePersonalizedPlan = (profile: FitnessProfile, bodyPains: BodyPain[]
   return dailyWorkouts;
 };
 
-const generateDayWorkout = (day: number, profile: FitnessProfile, bodyPains: BodyPain[], focusArea: string) => {
+const generateDayWorkout = (day: number, profile: FitnessProfile, bodyPains: BodyPain[], focusArea: string, personal: TrainingAdjustments) => {
   const { fitness_goal, body_type, available_equipment } = profile;
   const week = Math.ceil(day / 7);
 
-  const intensity = week === 1 ? 'beginner' : week <= 2 ? 'intermediate' : 'advanced';
+  // Week 1 beginner, then intermediate, then advanced; age and saved condition can slow or cap this
+  const intensity = planPhase(week, personal);
   const duration = getDuration(profile);
 
   return {
@@ -301,8 +322,8 @@ const generateDayWorkout = (day: number, profile: FitnessProfile, bodyPains: Bod
     focus: focusArea,
     intensity,
     duration,
-    exercises: generateExercises(focusArea, available_equipment, intensity, duration, profile, bodyPains),
-    notes: getWorkoutNotes(fitness_goal, body_type, week)
+    exercises: generateExercises(focusArea, available_equipment, intensity, duration, profile, bodyPains, personal),
+    notes: [getWorkoutNotes(fitness_goal, body_type, week), ...personalNotes(personal)].join(' ')
   };
 };
 
@@ -318,7 +339,8 @@ const generateExercises = (
   intensity: string,
   duration: number,
   profile: FitnessProfile,
-  bodyPains: BodyPain[]
+  bodyPains: BodyPain[],
+  personal: TrainingAdjustments
 ) => {
   const normalizedEquipment = equipment.length === 0 ? ['none'] : equipment;
 
@@ -349,7 +371,7 @@ const generateExercises = (
   const targetGroups = focusMap[focusArea] || ['full body'];
   let pool = exercises.filter(ex => {
     const exerciseMuscleGroups = Array.isArray(ex.muscleGroup) ? ex.muscleGroup : [ex.muscleGroup];
-    return exerciseMuscleGroups.some(mg => targetGroups.includes(mg));
+    return exerciseMuscleGroups.some(mg => targetGroups.includes(mg)) && allowsExercise(ex, personal);
   });
 
   // Map of mobility exercises to their required pain selection
@@ -406,15 +428,16 @@ const generateExercises = (
   pool = pool.filter(ex => ex.equipment.some(eq => normalizedEquipment.includes(eq) || eq === 'none'));
 
   // Ensure at least 5 exercises per workout day, scale up for longer durations
-  const count = duration <= 30 ? 5 : duration <= 45 ? 6 : duration <= 60 ? 7 : 8;
+  const baseCount = duration <= 30 ? 5 : duration <= 45 ? 6 : duration <= 60 ? 7 : 8;
+  const count = Math.min(8, baseCount + (personal.extraPlanExercise ? 1 : 0));
   const chosen = [...pool].sort(() => 0.5 - Math.random()).slice(0, Math.max(5, count));
 
   // Intensity-based volume adjustments
-  const volume = {
+  const volume = adjustPlanVolume({
     beginner: { sets: 2, reps: '10-12', rest: '60s' },
     intermediate: { sets: 3, reps: '12-15', rest: '45s' },
     advanced: { sets: 4, reps: '15-20', rest: '30s' }
-  }[intensity];
+  }[intensity], personal);
 
   return chosen.map(ex => ({
     name: ex.name,

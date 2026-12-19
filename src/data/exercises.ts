@@ -1110,6 +1110,443 @@ export const exercises: Exercise[] = [
     restTime: 45,
     description: "Perform quick footwork patterns through an agility ladder or simulated pattern. Improves coordination and foot speed."
   },
+  // Age- and condition-aware additions: joint-friendly, balance and high-energy options
+  {
+    id: "wall-push-up",
+    name: "Wall Push-up",
+    muscleGroup: "chest",
+    equipment: ["none"],
+    sets: 3,
+    reps: 12,
+    restTime: 45,
+    impact: "low",
+    description: "Stand an arm's length from a wall with hands on it at chest height. Bend your elbows to bring your chest toward the wall, then push back until your arms are straight."
+  },
+  {
+    id: "incline-push-up",
+    name: "Incline Push-up",
+    muscleGroup: "chest",
+    equipment: ["bench"],
+    sets: 3,
+    reps: 12,
+    restTime: 60,
+    impact: "low",
+    description: "Place your hands on a bench with your body in a straight line. Lower your chest to the bench, then push back up. Easier on the wrists and shoulders than a floor push-up."
+  },
+  {
+    id: "dumbbell-floor-press",
+    name: "Dumbbell Floor Press",
+    muscleGroup: "chest",
+    equipment: ["dumbbells"],
+    sets: 3,
+    reps: 10,
+    restTime: 75,
+    impact: "low",
+    description: "Lie on the floor with knees bent and dumbbells above your chest. Lower until your upper arms touch the floor, pause, then press back up. The floor limits the range to protect the shoulders."
+  },
+  {
+    id: "plyometric-push-up",
+    name: "Plyometric Push-up",
+    muscleGroup: "chest",
+    equipment: ["none"],
+    sets: 3,
+    reps: 8,
+    restTime: 75,
+    impact: "high",
+    description: "Lower into a push-up, then push up explosively so your hands leave the floor. Land softly with bent elbows and go straight into the next rep."
+  },
+  {
+    id: "chest-supported-dumbbell-row",
+    name: "Chest-Supported Dumbbell Row",
+    muscleGroup: "back",
+    equipment: ["dumbbells", "bench"],
+    sets: 3,
+    reps: 12,
+    restTime: 60,
+    impact: "low",
+    description: "Lie face down on an incline bench with a dumbbell in each hand. Pull your elbows back past your ribs, squeeze your shoulder blades, then lower slowly. The bench takes the load off your lower back."
+  },
+  {
+    id: "resistance-band-seated-row",
+    name: "Resistance Band Seated Row",
+    muscleGroup: "back",
+    equipment: ["resistance bands"],
+    sets: 3,
+    reps: 15,
+    restTime: 45,
+    impact: "low",
+    description: "Sit tall with legs extended and the band looped around your feet. Pull the handles to your waist with elbows close to your body, then return with control."
+  },
+  {
+    id: "cable-seated-row",
+    name: "Cable Seated Row",
+    muscleGroup: "back",
+    equipment: ["cable machine"],
+    sets: 3,
+    reps: 12,
+    restTime: 60,
+    impact: "low",
+    description: "Sit upright facing the cable with knees slightly bent. Pull the handle to your waist, squeezing your shoulder blades together, then let your arms extend slowly."
+  },
+  {
+    id: "chin-up",
+    name: "Chin-up",
+    muscleGroup: "back",
+    equipment: ["pull-up bar"],
+    sets: 3,
+    reps: 8,
+    restTime: 90,
+    description: "Hang from the bar with palms facing you, hands shoulder-width apart. Pull until your chin clears the bar, then lower with control."
+  },
+  {
+    id: "dead-hang",
+    name: "Dead Hang",
+    muscleGroup: "back",
+    equipment: ["pull-up bar"],
+    sets: 3,
+    reps: 20,
+    restTime: 60,
+    impact: "low",
+    description: "Hang from the bar with straight arms and active shoulders for the given number of seconds. Builds grip strength and shoulder stability."
+  },
+  {
+    id: "seated-dumbbell-shoulder-press",
+    name: "Seated Dumbbell Shoulder Press",
+    muscleGroup: "shoulders",
+    equipment: ["dumbbells", "bench"],
+    sets: 3,
+    reps: 10,
+    restTime: 75,
+    impact: "low",
+    description: "Sit on a bench with back support and dumbbells at shoulder height. Press overhead until your arms are straight, then lower with control."
+  },
+  {
+    id: "resistance-band-pull-apart",
+    name: "Resistance Band Pull-Apart",
+    muscleGroup: "shoulders",
+    equipment: ["resistance bands"],
+    sets: 3,
+    reps: 15,
+    restTime: 45,
+    impact: "low",
+    description: "Hold a band at chest height with straight arms. Pull your hands apart until the band touches your chest, then return slowly. Strengthens the rear shoulders and posture muscles."
+  },
+  {
+    id: "kettlebell-halo",
+    name: "Kettlebell Halo",
+    muscleGroup: "shoulders",
+    equipment: ["kettlebell"],
+    sets: 3,
+    reps: 10,
+    restTime: 45,
+    impact: "low",
+    description: "Hold a light kettlebell upside down at chest height. Trace a slow ring around your head, keeping your ribs down, then reverse direction."
+  },
+  {
+    id: "barbell-push-press",
+    name: "Barbell Push Press",
+    muscleGroup: "shoulders",
+    equipment: ["barbell"],
+    sets: 4,
+    reps: 6,
+    restTime: 120,
+    description: "Hold the bar at your shoulders, dip your knees slightly, then drive up with your legs and press the bar overhead. Lower it back to your shoulders with control."
+  },
+  {
+    id: "sit-to-stand",
+    name: "Sit-to-Stand",
+    muscleGroup: "legs",
+    equipment: ["none"],
+    sets: 3,
+    reps: 12,
+    restTime: 45,
+    impact: "low",
+    description: "Sit on a sturdy chair with feet hip-width apart. Stand up without using your hands, then sit back down slowly. Builds the leg strength used in everyday life."
+  },
+  {
+    id: "glute-bridge",
+    name: "Glute Bridge",
+    muscleGroup: "legs",
+    equipment: ["none"],
+    sets: 3,
+    reps: 15,
+    restTime: 45,
+    impact: "low",
+    description: "Lie on your back with knees bent and feet flat. Push through your heels to lift your hips until your body forms a straight line, squeeze, then lower."
+  },
+  {
+    id: "wall-sit",
+    name: "Wall Sit",
+    muscleGroup: "legs",
+    equipment: ["none"],
+    sets: 3,
+    reps: 30,
+    restTime: 45,
+    impact: "low",
+    description: "Lean against a wall and slide down until your thighs are as close to parallel as is comfortable. Hold for the given number of seconds."
+  },
+  {
+    id: "standing-side-leg-raise",
+    name: "Standing Side Leg Raise",
+    muscleGroup: "legs",
+    equipment: ["none"],
+    sets: 3,
+    reps: 12,
+    restTime: 30,
+    impact: "low",
+    description: "Stand tall holding a chair or wall for support. Lift one leg out to the side without leaning, then lower slowly. Repeat on both sides."
+  },
+  {
+    id: "dumbbell-box-squat",
+    name: "Dumbbell Box Squat",
+    muscleGroup: "legs",
+    equipment: ["dumbbells", "bench"],
+    sets: 3,
+    reps: 10,
+    restTime: 75,
+    impact: "low",
+    description: "Hold a dumbbell at your chest and stand in front of a bench. Sit back until you lightly touch the bench, then stand up. The bench controls depth and keeps the movement safe."
+  },
+  {
+    id: "dumbbell-glute-bridge",
+    name: "Dumbbell Glute Bridge",
+    muscleGroup: "legs",
+    equipment: ["dumbbells"],
+    sets: 3,
+    reps: 12,
+    restTime: 60,
+    impact: "low",
+    description: "Lie on your back with knees bent and a dumbbell resting on your hips. Push through your heels to lift your hips, squeeze at the top, then lower."
+  },
+  {
+    id: "dumbbell-jump-squat",
+    name: "Dumbbell Jump Squat",
+    muscleGroup: "legs",
+    equipment: ["dumbbells"],
+    sets: 3,
+    reps: 8,
+    restTime: 90,
+    impact: "high",
+    description: "Hold light dumbbells at your sides. Squat down, then jump straight up. Land softly with bent knees and go into the next rep."
+  },
+  {
+    id: "resistance-band-deadlift",
+    name: "Resistance Band Deadlift",
+    muscleGroup: "legs",
+    equipment: ["resistance bands"],
+    sets: 3,
+    reps: 15,
+    restTime: 45,
+    impact: "low",
+    description: "Stand on the band with feet hip-width apart and hold the handles. Hinge at the hips with a flat spine, then stand tall by driving your hips forward."
+  },
+  {
+    id: "kettlebell-deadlift",
+    name: "Kettlebell Deadlift",
+    muscleGroup: "legs",
+    equipment: ["kettlebell"],
+    sets: 3,
+    reps: 12,
+    restTime: 60,
+    impact: "low",
+    description: "Stand over the kettlebell with feet hip-width apart. Hinge at the hips with a flat spine, grip the handle and stand tall. Lower it back to the floor with control."
+  },
+  {
+    id: "barbell-hip-thrust",
+    name: "Barbell Hip Thrust",
+    muscleGroup: "legs",
+    equipment: ["barbell", "bench"],
+    sets: 3,
+    reps: 10,
+    restTime: 90,
+    impact: "low",
+    description: "Sit with your upper back against a bench and the bar over your hips. Drive through your heels to lift your hips until your torso is level, squeeze, then lower."
+  },
+  {
+    id: "dead-bug",
+    name: "Dead Bug",
+    muscleGroup: "core",
+    equipment: ["none"],
+    sets: 3,
+    reps: 10,
+    restTime: 30,
+    impact: "low",
+    description: "Lie on your back with arms up and knees bent at 90 degrees. Lower the opposite arm and leg toward the floor while keeping your spine flat, then switch sides."
+  },
+  {
+    id: "side-plank",
+    name: "Side Plank",
+    muscleGroup: "core",
+    equipment: ["none"],
+    sets: 3,
+    reps: 20,
+    restTime: 30,
+    impact: "low",
+    description: "Lie on your side and prop yourself up on your forearm with your body in a straight line. Hold for the given number of seconds on each side."
+  },
+  {
+    id: "dumbbell-suitcase-carry",
+    name: "Dumbbell Suitcase Carry",
+    muscleGroup: "core",
+    equipment: ["dumbbells"],
+    sets: 3,
+    reps: 20,
+    restTime: 45,
+    impact: "low",
+    description: "Hold one heavy dumbbell at your side and walk the given number of steps while staying perfectly upright. Switch hands each set."
+  },
+  {
+    id: "cable-pallof-press",
+    name: "Cable Pallof Press",
+    muscleGroup: "core",
+    equipment: ["cable machine"],
+    sets: 3,
+    reps: 10,
+    restTime: 45,
+    impact: "low",
+    description: "Stand side-on to the cable holding the handle at your chest. Press it straight out and hold for two seconds without letting your torso turn, then bring it back."
+  },
+  {
+    id: "hanging-knee-raise",
+    name: "Hanging Knee Raise",
+    muscleGroup: "core",
+    equipment: ["pull-up bar"],
+    sets: 3,
+    reps: 10,
+    restTime: 60,
+    description: "Hang from the bar with straight arms. Lift your knees toward your chest without swinging, then lower them slowly."
+  },
+  {
+    id: "standing-march",
+    name: "Standing March",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 3,
+    reps: 30,
+    restTime: 30,
+    impact: "low",
+    description: "March on the spot, lifting each knee to hip height and swinging the opposite arm. Keep a brisk, steady pace."
+  },
+  {
+    id: "low-impact-step-jack",
+    name: "Low-Impact Step Jack",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 3,
+    reps: 20,
+    restTime: 30,
+    impact: "low",
+    description: "Step one foot out to the side while raising both arms overhead, then step back in. Alternate sides quickly without jumping."
+  },
+  {
+    id: "shadow-boxing",
+    name: "Shadow Boxing",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 3,
+    reps: 30,
+    restTime: 30,
+    impact: "low",
+    description: "Stand in a staggered stance with hands up. Throw alternating straight punches and hooks while staying light on your feet."
+  },
+  {
+    id: "step-touch-reach",
+    name: "Step-Touch with Arm Reach",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 3,
+    reps: 20,
+    restTime: 30,
+    impact: "low",
+    description: "Step to the side and tap the other foot next to it while reaching both arms overhead. Repeat side to side at a steady pace."
+  },
+  {
+    id: "tuck-jump",
+    name: "Tuck Jump",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 3,
+    reps: 10,
+    restTime: 60,
+    impact: "high",
+    description: "From a quarter squat, jump as high as you can and pull your knees toward your chest. Land softly and reset before the next rep."
+  },
+  {
+    id: "skater-jumps",
+    name: "Skater Jumps",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 3,
+    reps: 16,
+    restTime: 45,
+    impact: "high",
+    description: "Leap sideways from one foot to the other, landing softly with a bent knee and letting the trailing leg swing behind you."
+  },
+  {
+    id: "sprint-in-place",
+    name: "Sprint in Place",
+    muscleGroup: "cardio",
+    equipment: ["none"],
+    sets: 4,
+    reps: 20,
+    restTime: 45,
+    impact: "high",
+    description: "Run on the spot as fast as you can for the given number of seconds, driving your knees and pumping your arms."
+  },
+  {
+    id: "single-leg-balance-hold",
+    name: "Single-Leg Balance Hold",
+    muscleGroup: "functional",
+    equipment: ["none"],
+    sets: 3,
+    reps: 20,
+    restTime: 30,
+    impact: "low",
+    description: "Stand on one leg with a slight bend in the knee and hold for the given number of seconds. Stay close to a wall or chair for support. Switch legs each set."
+  },
+  {
+    id: "heel-to-toe-walk",
+    name: "Heel-to-Toe Walk",
+    muscleGroup: "functional",
+    equipment: ["none"],
+    sets: 3,
+    reps: 20,
+    restTime: 30,
+    impact: "low",
+    description: "Walk in a straight line placing the heel of one foot directly in front of the toes of the other. Improves balance and coordination."
+  },
+  {
+    id: "broad-jump",
+    name: "Broad Jump",
+    muscleGroup: "functional",
+    equipment: ["none"],
+    sets: 3,
+    reps: 6,
+    restTime: 75,
+    impact: "high",
+    description: "Swing your arms and jump forward as far as you can from two feet. Land softly in a squat, walk back and repeat."
+  },
+  {
+    id: "kettlebell-high-pull",
+    name: "Kettlebell High Pull",
+    muscleGroup: "full body",
+    equipment: ["kettlebell"],
+    sets: 3,
+    reps: 10,
+    restTime: 75,
+    description: "Start with the kettlebell between your feet. Drive your hips forward and pull the handle to chest height with your elbows high, then lower with control."
+  },
+  {
+    id: "barbell-hang-clean",
+    name: "Barbell Hang Clean",
+    muscleGroup: "full body",
+    equipment: ["barbell"],
+    sets: 4,
+    reps: 5,
+    restTime: 120,
+    impact: "high",
+    description: "Hold the bar at mid-thigh. Extend your hips explosively, shrug and drop under the bar to catch it on your shoulders, then stand tall."
+  },
   {
     id: "lower-back-stretch",
     name: "Lower Back Stretch",
@@ -1179,7 +1616,8 @@ const shuffle = <T>(arr: T[]): T[] => [...arr].sort(() => Math.random() - 0.5);
 export const getFilteredExercises = (
   targetMuscleGroups: MuscleGroup[],
   availableEquipment: Equipment[],
-  intensity: string
+  intensity: string,
+  allow: (ex: Exercise) => boolean = () => true
 ): Exercise[] => {
   const selectedEquipment = availableEquipment.filter(eq => eq.toLowerCase() !== "none");
 
@@ -1197,7 +1635,7 @@ export const getFilteredExercises = (
   ]);
 
   let filtered = exercises.filter(ex => {
-    if (PAIN_EXERCISE_IDS.has(ex.id)) return false;
+    if (PAIN_EXERCISE_IDS.has(ex.id) || !allow(ex)) return false;
     const muscles = Array.isArray(ex.muscleGroup) ? ex.muscleGroup : [ex.muscleGroup];
     const matchesMuscle = targetMuscleGroups.includes("full body") || muscles.some(mg => targetMuscleGroups.includes(mg));
     if (!matchesMuscle) return false;
@@ -1225,6 +1663,7 @@ export const getFilteredExercises = (
   // Fallback to bodyweight exercises if empty
   if (filtered.length === 0) {
     filtered = exercises.filter(ex =>
+      allow(ex) &&
       (Array.isArray(ex.muscleGroup) ? ex.muscleGroup.some(mg => targetMuscleGroups.includes(mg)) : targetMuscleGroups.includes(ex.muscleGroup)) &&
       (Array.isArray(ex.equipment) ? ex.equipment.includes("none") : ex.equipment === "none")
     );

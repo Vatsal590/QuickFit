@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.weekly-insight]
 verify_jwt = false
+
+[functions.condition-guidance]
+verify_jwt = false

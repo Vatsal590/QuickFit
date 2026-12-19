@@ -2,7 +2,9 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, User, Target, Calendar, Dumbbell, UtensilsCrossed, AlertCircle } from 'lucide-react';
+import { CheckCircle2, User, Target, Calendar, Dumbbell, UtensilsCrossed, AlertCircle, HeartPulse } from 'lucide-react';
+import { useTranslation } from '@/contexts/TranslationContext';
+import { personalTraining, personalNotes } from '@/lib/trainingProfile';
 
 interface FitnessProfileSummaryProps {
   profile: any;
@@ -16,6 +18,8 @@ const FitnessProfileSummary = ({ profile, onContinue, onEdit }: FitnessProfileSu
   const foodAllergies = profile.food_allergies || [];
   const tastePreferences = profile.taste_preferences || [];
   const equipment = profile.available_equipment || [];
+  const { t } = useTranslation();
+  const notes = personalNotes(personalTraining(profile), t);
 
   return (
     <div className="space-y-6">
@@ -55,8 +59,39 @@ const FitnessProfileSummary = ({ profile, onContinue, onEdit }: FitnessProfileSu
                 <p className="font-semibold">{profile.goal_weight} kg</p>
               </div>
             )}
+            {profile.age && (
+              <div>
+                <p className="text-sm text-muted-foreground">{t('Age')}</p>
+                <p className="font-semibold">{profile.age}</p>
+              </div>
+            )}
+            {profile.gender && (
+              <div>
+                <p className="text-sm text-muted-foreground">{t('Gender')}</p>
+                <p className="font-semibold">{t(profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1))}</p>
+              </div>
+            )}
           </CardContent>
         </Card>
+
+        {(profile.health_condition || notes.length > 0) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <HeartPulse className="h-5 w-5 text-fitness-primary" />
+                {t('Personalised for you')}
+              </CardTitle>
+              {profile.health_condition && <CardDescription>{profile.health_condition}</CardDescription>}
+            </CardHeader>
+            {notes.length > 0 && (
+              <CardContent>
+                <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                  {notes.map(note => <li key={note}>{note}</li>)}
+                </ul>
+              </CardContent>
+            )}
+          </Card>
+        )}
 
         {/* Fitness Goal & Body Type */}
         <Card>

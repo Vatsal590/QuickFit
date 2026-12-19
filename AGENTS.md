@@ -8,3 +8,4 @@
 - Use one session-only Ask Coach Q conversation and a tested UI routing helper to dispatch to existing product, personal-coach or live-workout handlers; this preserves server-side permissions without requiring users to choose a tab.
 - Compose Coach Q's visible conversation, markdown, loading and composer with local AI Elements; keep existing server transport and consent logic unchanged during presentation changes.
 - Derive companion equipment and memory indicators from explicit current selections, consent status and returned recall status; never infer equipment or imply that an unavailable recall succeeded.
+- Derive every age, gender and saved-condition adjustment in src/lib/trainingProfile.ts and consume it from the instant-workout, 30-day-plan and diet generators; the AI only converts the condition note into a bounded guidance object cached on the profile, so plans stay deterministic and testable.

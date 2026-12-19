@@ -49,6 +49,7 @@ export type Exercise = {
   imageUrl?: string;
   isCustomEquipment?: boolean; // AI-generated exercise for custom equipment
   howToPerform?: string; // Detailed instructions for custom exercises
+  impact?: 'low' | 'high'; // Joint impact; when missing it is derived from the name
 };
 
 export type WorkoutHistoryItem = {

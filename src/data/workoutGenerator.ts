@@ -1,5 +1,6 @@
 import { Exercise, MuscleGroup, Equipment, Workout, TimeFrame, IntensityLevel, BodyPain } from "../types";
 import { getFilteredExercises } from "./exercises";
+import { TrainingAdjustments, adjustExercise, allowsExercise, capIntensity } from "../lib/trainingProfile";
 
 const shuffle = <T>(arr: T[]): T[] => [...arr].sort(() => Math.random() - 0.5);
 
@@ -51,13 +52,16 @@ export const generateWorkout = (
   muscleGroups: MuscleGroup[],
   equipment: Equipment[],
   bodyPains?: BodyPain[],
-  customExerciseCount?: number
+  customExerciseCount?: number,
+  personal?: TrainingAdjustments
 ): WorkoutResult => {
   const maxExercises = customExerciseCount ?? getExerciseCount(time);
   const excludedExercises: ExcludedExerciseInfo[] = [];
+  // Age, gender and saved condition can lower the intensity and leave out exercises
+  if (personal) intensity = capIntensity(intensity, personal.intensityCap);
   
   // Get filtered exercises based on muscle groups, equipment, and intensity
-  let filtered = getFilteredExercises(muscleGroups, equipment, intensity);
+  let filtered = getFilteredExercises(muscleGroups, equipment, intensity, personal ? ex => allowsExercise(ex, personal) : undefined);
 
   // IDs of all pain/mobility/stretching exercises - these should NEVER appear as normal exercises
   const PAIN_EXERCISE_IDS = new Set([
@@ -351,10 +355,46 @@ export const generateWorkout = (
   }
   
   // Build final exercise list - add pain exercises at the end
-  const finalExercises = [...selectedExercises, ...painExercises];
+  const finalExercises = [
+    ...(personal ? selectedExercises.map(ex => adjustExercise(ex, personal, intensity)) : selectedExercises),
+    ...painExercises
+  ];
 
   // Generate warmup exercises with animations
-  const warmupExercises: Exercise[] = [
+  const lowImpactWarmup: Exercise[] = [
+    {
+      id: "warmup-standing-march",
+      name: "Standing March",
+      muscleGroup: "cardio",
+      equipment: ["none"],
+      sets: 1,
+      reps: 30,
+      restTime: 15,
+      description: "March on the spot, lifting each knee to hip height and swinging the opposite arm."
+    },
+    {
+      id: "warmup-step-jack",
+      name: "Low-Impact Step Jack",
+      muscleGroup: "cardio",
+      equipment: ["none"],
+      impact: "low",
+      sets: 1,
+      reps: 20,
+      restTime: 15,
+      description: "Step one foot out to the side while raising both arms overhead, then step back in. Alternate sides without jumping."
+    },
+    {
+      id: "warmup-arm-circles",
+      name: "Arm Circles",
+      muscleGroup: "shoulders",
+      equipment: ["none"],
+      sets: 1,
+      reps: 15,
+      restTime: 0,
+      description: "Hold your arms out to the sides and draw slow circles, forwards then backwards."
+    }
+  ];
+  const warmupExercises: Exercise[] = personal?.avoidHighImpact ? lowImpactWarmup : [
     {
       id: "warmup-jumping-jacks",
       name: "Jumping Jacks",

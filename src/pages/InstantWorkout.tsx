@@ -12,6 +12,8 @@ import { activityTracker } from '@/utils/activityTracker';
 import { supabase } from '@/integrations/supabase/client';
 import { adaptWorkout, rememberFact } from '@/lib/memory';
 import { exercises as allExercises } from '../data/exercises';
+import { useFitnessProfile } from '@/hooks/useFitnessProfile';
+import { personalTraining, personalNotes, allowsExercise, adjustExercise, capIntensity } from '@/lib/trainingProfile';
 
 const InstantWorkout = () => {
   const { toast } = useToast();
@@ -24,6 +26,7 @@ const InstantWorkout = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [adaptationReason, setAdaptationReason] = useState<string | null>(null);
   const { addWorkoutToHistory, markWorkoutCompleted } = useWorkoutHistory();
+  const { profile } = useFitnessProfile();
 
   const fetchCustomExercises = async (
     customEquipment: string,
@@ -69,7 +72,10 @@ const InstantWorkout = () => {
           bodyPains: Array.from(new Set([...(formData.bodyPains || []), ...(adaptation.extraPains as BodyPain[])])),
         };
       }
-      setAdaptationReason(adaptation?.reason ?? null);
+      // Age, gender and the condition saved in the fitness profile
+      const personal = personalTraining(profile);
+      formData = { ...formData, intensity: capIntensity(formData.intensity, personal.intensityCap) };
+      setAdaptationReason([adaptation?.reason, ...personalNotes(personal, t)].filter(Boolean).join(' ') || null);
       if (selectedPreferences.bodyPains && selectedPreferences.bodyPains.length > 0) {
         rememberFact('pain', `Reported ${selectedPreferences.bodyPains.join(', ')} before a workout`);
       }
@@ -101,16 +107,17 @@ const InstantWorkout = () => {
         formData.muscleGroups,
         formData.equipment,
         formData.bodyPains,
-        baseExerciseCount
+        baseExerciseCount,
+        personal
       );
       
       // Filter out AI exercises that duplicate base workout exercises
       const baseExerciseNames = new Set(
         result.workout.exercises.map(ex => ex.name.toLowerCase())
       );
-      const uniqueCustomExercises = customExercises.filter(
-        ex => !baseExerciseNames.has(ex.name.toLowerCase())
-      );
+      const uniqueCustomExercises = customExercises
+        .filter(ex => !baseExerciseNames.has(ex.name.toLowerCase()) && allowsExercise(ex, personal))
+        .map(ex => adjustExercise(ex, personal, formData.intensity));
       
       // Combine base exercises with unique AI exercises
       let combined = [...result.workout.exercises, ...uniqueCustomExercises];
@@ -120,8 +127,8 @@ const InstantWorkout = () => {
       for (const name of adaptation?.repeat ?? []) {
         const n = name.toLowerCase();
         if (combined.some(ex => ex.name.toLowerCase().includes(n) || n.includes(ex.name.toLowerCase()))) continue;
-        const match = allExercises.find(ex => (ex.name.toLowerCase().includes(n) || n.includes(ex.name.toLowerCase())) && !excludedNames.has(ex.name.toLowerCase()) && hasEquipment(ex) && !(formData.bodyPains || []).length);
-        if (match && combined.length > 0) combined = [match, ...combined.slice(0, -1)];
+        const match = allExercises.find(ex => (ex.name.toLowerCase().includes(n) || n.includes(ex.name.toLowerCase())) && !excludedNames.has(ex.name.toLowerCase()) && hasEquipment(ex) && allowsExercise(ex, personal) && !(formData.bodyPains || []).length);
+        if (match && combined.length > 0) combined = [adjustExercise(match, personal, formData.intensity), ...combined.slice(0, -1)];
       }
       const finalWorkout = {
         ...result.workout,

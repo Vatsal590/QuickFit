@@ -11,7 +11,10 @@ import { useToast } from '@/hooks/use-toast';
 import { useFitnessProfile } from '../../hooks/useFitnessProfile';
 import { useTranslation } from '@/contexts/TranslationContext';
 import WorkoutPlanGenerator from './WorkoutPlanGenerator';
-import { Target, Dumbbell, Calendar } from 'lucide-react';
+import { Target, Dumbbell, Calendar, HeartPulse, Loader2 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { fetchConditionGuidance } from '@/lib/conditionGuidance';
+import { CONDITION_MAX_LENGTH, MAX_AGE, MIN_AGE, normalizeGuidance } from '@/lib/trainingProfile';
 import ectomorphImage from '@/assets/ectomorph-body-type.jpg';
 import mesomorphImage from '@/assets/mesomorph-body-type.jpg';
 import endomorphImage from '@/assets/endomorph-body-type.jpg';
@@ -31,11 +34,15 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
   const [showPlanGenerator, setShowPlanGenerator] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [updatedProfile, setUpdatedProfile] = useState<any>(null);
+  const [isSaving, setIsSaving] = useState(false);
   
   const [formData, setFormData] = useState({
     height: '',
     weight: '',
     goal_weight: '',
+    age: '',
+    gender: '',
+    health_condition: '',
     fitness_goal: '',
     body_type: [] as string[],
     workout_days_per_week: '',
@@ -51,6 +58,9 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
         height: profile.height.toString(),
         weight: profile.weight.toString(),
         goal_weight: profile.goal_weight ? profile.goal_weight.toString() : '',
+        age: profile.age ? profile.age.toString() : '',
+        gender: profile.gender || '',
+        health_condition: profile.health_condition || '',
         fitness_goal: profile.fitness_goal,
         body_type: Array.isArray(profile.body_type) ? profile.body_type : [profile.body_type],
         workout_days_per_week: profile.workout_days_per_week.toString(),
@@ -120,11 +130,40 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
       return;
     }
 
+    const age = formData.age ? Number(formData.age) : null;
+    if (age !== null && (!Number.isInteger(age) || age < MIN_AGE || age > MAX_AGE)) {
+      toast({
+        title: t('Check your age'),
+        description: t('Please enter an age between 13 and 100.'),
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSaving(true);
     try {
+      // The condition is analysed once and then kept with the profile until the note changes
+      const condition = formData.health_condition.trim().slice(0, CONDITION_MAX_LENGTH);
+      const saved = normalizeGuidance(profile?.condition_guidance);
+      let guidance = condition && saved?.source === condition ? saved : null;
+      if (condition && !guidance) {
+        guidance = await fetchConditionGuidance(condition);
+        if (!guidance) {
+          toast({
+            title: t('Condition saved'),
+            description: t('Your condition could not be analysed yet, so sessions stay moderate and low-impact. Save your profile again to retry.')
+          });
+        }
+      }
+
       const profileData = {
         height: parseFloat(formData.height),
         weight: parseFloat(formData.weight),
         goal_weight: parseFloat(formData.goal_weight),
+        age,
+        gender: (formData.gender || null) as 'male' | 'female' | 'other' | null,
+        health_condition: condition || null,
+        condition_guidance: guidance,
         fitness_goal: formData.fitness_goal,
         body_type: formData.body_type,
         workout_days_per_week: parseInt(formData.workout_days_per_week),
@@ -172,6 +211,8 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
         description: "Failed to save profile. Please try again.",
         variant: "destructive"
       });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -250,6 +291,64 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
                     />
                   </div>
                 </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="age">{t('Age')}</Label>
+                    <Input
+                      id="age"
+                      type="number"
+                      inputMode="numeric"
+                      min={MIN_AGE}
+                      max={MAX_AGE}
+                      placeholder="25"
+                      value={formData.age}
+                      onChange={(e) => setFormData(prev => ({ ...prev, age: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="gender">{t('Gender')}</Label>
+                    <Select value={formData.gender} onValueChange={(value) => setFormData(prev => ({ ...prev, gender: value }))}>
+                      <SelectTrigger id="gender">
+                        <SelectValue placeholder={t('Select gender')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">{t('Male')}</SelectItem>
+                        <SelectItem value="female">{t('Female')}</SelectItem>
+                        <SelectItem value="other">{t('Other')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t('Age and gender make your workouts, rest times and calorie targets more accurate.')}
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Personal condition */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <HeartPulse className="h-5 w-5" />
+                  {t('Anything QuickFit should know?')}
+                </CardTitle>
+                <CardDescription>
+                  {t('Optional. Tell us about a condition, injury or situation, such as asthma, pregnancy or a past knee operation. QuickFit adapts your 30-day plans, instant workouts and diet plans until you change it.')}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Label htmlFor="health_condition" className="sr-only">{t('Your condition')}</Label>
+                <Textarea
+                  id="health_condition"
+                  rows={3}
+                  maxLength={CONDITION_MAX_LENGTH}
+                  placeholder={t('For example: mild asthma, lower back injury last year')}
+                  value={formData.health_condition}
+                  onChange={(e) => setFormData(prev => ({ ...prev, health_condition: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('This is health information. It is used only to adapt your plans and is read by our AI provider to do so. Leave it empty if you prefer; under 16, ask a parent or guardian first. General fitness guidance, not medical advice.')}
+                </p>
               </CardContent>
             </Card>
 
@@ -477,7 +576,8 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
               <Button type="button" variant="outline" onClick={onClose} className="flex-1">
                 {t('Cancel')}
               </Button>
-              <Button type="submit" className="flex-1 bg-fitness-primary hover:bg-fitness-primary/90">
+              <Button type="submit" disabled={isSaving} className="flex-1 bg-fitness-primary hover:bg-fitness-primary/90">
+                {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 {profile ? t('Update Profile') : t('Create Profile')}
               </Button>
             </div>
