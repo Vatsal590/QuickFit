@@ -12,14 +12,14 @@ const Premium = () => {
       <div className="max-w-4xl mx-auto space-y-8">
         {/* QuickFit Pro Card */}
         <div className="flex justify-center">
-          <Card className="relative overflow-hidden border-2 border-amber-500 shadow-lg shadow-amber-500/10 max-w-md w-full">
-            <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-center text-xs font-bold py-1">
+          <Card className="relative overflow-hidden border-2 border-sky-500 shadow-lg shadow-sky-500/10 max-w-md w-full">
+            <div className="absolute top-0 left-0 right-0 bg-brand-gradient text-white text-center text-xs font-bold py-1">
               <Crown className="h-3 w-3 inline mr-1" />
               {t('RECOMMENDED')}
             </div>
             <CardHeader className="pb-4 pt-8">
               <CardTitle className="flex items-center gap-2">
-                <Crown className="h-5 w-5 text-amber-500" />
+                <Crown className="h-5 w-5 text-sky-500" />
                 QuickFit Pro
               </CardTitle>
               <div className="flex items-baseline gap-1 mt-2">
@@ -41,7 +41,7 @@ const Premium = () => {
               <Button
                 asChild
                 size="lg"
-                className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-90 shadow-lg"
+                className="w-full shadow-lg"
               >
                 <a
                   href="https://buy.stripe.com/cNidRa8FTdql0I694Zds402"

@@ -134,7 +134,7 @@ const AuthForm = () => {
       {/* Login Card */}
       <div className="relative z-10 w-full max-w-sm">
         <Card className="glass-card border-none shadow-2xl">
-          <CardHeader className="text-center py-8 bg-gradient-to-r from-primary to-fitness-secondary text-white rounded-t-2xl">
+          <CardHeader className="text-center py-8 bg-brand-gradient text-white rounded-t-2xl">
             <div className="inline-block mb-4 animate-bounce">
               <Dumbbell className="h-12 w-12 mx-auto text-white" />
             </div>
@@ -146,7 +146,7 @@ const AuthForm = () => {
           <CardContent className="p-8 flex flex-col gap-6">
             <div className="flex justify-center">
               {googleLoading ? (
-                <Button disabled className="w-full flex items-center justify-center gap-3 bg-background text-foreground border-2 border-border py-3 rounded-xl">
+                <Button variant="outline" disabled className="w-full flex items-center justify-center gap-3 bg-background text-foreground border-2 border-border py-3 rounded-xl">
                   <Loader2 className="h-5 w-5 animate-spin" />
                   Signing in...
                 </Button>

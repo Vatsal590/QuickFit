@@ -23,7 +23,7 @@ export const PushNotificationToggle = () => {
 
   return (
     <Button
-      variant={isSubscribed ? "default" : "outline"}
+      variant={isSubscribed ? "selected" : "outline"}
       onClick={handleToggle}
       disabled={isLoading}
       className="flex items-center gap-2"

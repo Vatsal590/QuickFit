@@ -35,7 +35,7 @@ const LanguageSelector = ({ isOpen, onClose }: LanguageSelectorProps) => {
           {languages.map((lang) => (
             <Button
               key={lang.code}
-              variant={language === lang.code ? "default" : "outline"}
+              variant={language === lang.code ? "selected" : "outline"}
               className="w-full justify-between h-12 text-base"
               onClick={() => handleLanguageSelect(lang.code)}
             >

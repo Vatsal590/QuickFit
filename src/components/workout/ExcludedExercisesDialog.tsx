@@ -63,7 +63,7 @@ const ExcludedExercisesDialog = ({
               {Object.entries(groupedByPain).map(([pain, exercises]) => (
                 <div key={pain} className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-amber-500" />
+                    <AlertTriangle className="h-4 w-4 text-sky-500" />
                     <span className="font-medium text-foreground">
                       {painDisplayNames[pain as BodyPain]}
                     </span>

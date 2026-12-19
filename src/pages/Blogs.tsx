@@ -142,9 +142,9 @@ const Blogs = () => {
               style={{ animationDelay: `${idx * 0.1}s` }}
               onClick={() => setSelectedBlog(blog)}
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-fitness-primary/5 to-fitness-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <div className="absolute inset-0 bg-brand-soft opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               <CardHeader className="relative p-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-fitness-primary to-fitness-secondary rounded-xl flex items-center justify-center mb-4 transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-6">
+                <div className="w-12 h-12 bg-brand-gradient rounded-xl flex items-center justify-center mb-4 transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-6">
                   <span className="text-2xl font-bold text-white">
                     {blog.id}
                   </span>
@@ -162,7 +162,7 @@ const Blogs = () => {
               </CardHeader>
               
               {/* Decorative corner */}
-              <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-gradient-to-br from-fitness-primary to-fitness-secondary opacity-5 rounded-full blur-2xl group-hover:opacity-20 transition-opacity duration-500"></div>
+              <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-brand-gradient opacity-5 rounded-full blur-2xl group-hover:opacity-20 transition-opacity duration-500"></div>
             </Card>
           ))}
         </div>
@@ -171,7 +171,7 @@ const Blogs = () => {
       <Dialog open={!!selectedBlog} onOpenChange={() => setSelectedBlog(null)}>
         <DialogContent className="max-w-4xl w-[92vw] md:w-auto max-h-[90vh] overflow-y-auto bg-white/95 backdrop-blur-md border-2">
           <DialogHeader className="border-b pb-6">
-            <DialogTitle className="text-3xl font-bold bg-gradient-to-r from-fitness-primary to-fitness-secondary bg-clip-text text-transparent">
+            <DialogTitle className="text-3xl font-bold bg-brand-gradient bg-clip-text text-transparent">
               {selectedBlog?.title}
             </DialogTitle>
             <DialogDescription className="sr-only">{t('Full article content')}</DialogDescription>

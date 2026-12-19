@@ -59,11 +59,15 @@
     --radius: 1rem;
     
     /* Fitness theme colors - Apple style */
-    --fitness-primary: 211 100% 50%;
-    --fitness-secondary: 173 58% 45%;
-    --fitness-accent: 47 100% 50%;
+    --fitness-primary: 224.27807487 76.32653061% 48.03921569%;
+    --fitness-secondary: 198.63013699 88.66396761% 48.43137255%;
+    --fitness-accent: 198.63013699 88.66396761% 48.43137255%;
     --fitness-dark: 0 0% 13%;
     
+    --gradient-brand: linear-gradient(135deg, #1D4ED8, #0EA5E9);
+    --cta-background: #EA580C;
+    --cta-hover: #C2410C;
+
     /* Glass and blur effects */
     --glass-bg: 255 255 255 / 0.7;
     --glass-border: 255 255 255 / 0.18;
@@ -71,10 +75,10 @@
     
     /* Apple-style gradients */
     --gradient-bg: linear-gradient(180deg, hsl(0, 0%, 98%) 0%, hsl(210, 17%, 95%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(211, 100%, 50%) 0%, hsl(211, 100%, 60%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(173, 58%, 45%) 0%, hsl(173, 58%, 55%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(47, 100%, 50%) 0%, hsl(47, 100%, 60%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(211, 100%, 50%) 0%, hsl(173, 58%, 45%) 100%);
+    --gradient-primary: var(--gradient-brand);
+    --gradient-secondary: var(--gradient-brand);
+    --gradient-accent: var(--gradient-brand);
+    --gradient-hero: var(--gradient-brand);
     --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
     
     /* Apple-style shadows - soft and subtle */
@@ -84,8 +88,8 @@
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
     --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
     --glow-primary: 0 0 20px hsla(211, 100%, 50%, 0.2);
-    --glow-secondary: 0 0 20px hsla(173, 58%, 45%, 0.2);
-    --glow-accent: 0 0 20px hsla(47, 100%, 50%, 0.2);
+    --glow-secondary: 0 0 20px hsla(199, 89%, 48%, 0.2);
+    --glow-accent: 0 0 20px hsla(199, 89%, 48%, 0.2);
     
     /* Sidebar colors - glass effect */
     --sidebar-background: 0 0% 98% / 0.7;
@@ -121,7 +125,7 @@
     --ring: 211 100% 50% / 0.3;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
+    --chart-3: 198.63013699 88.66396761% 48.43137255%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
     
@@ -191,7 +195,16 @@ html {
 
   /* Gradient text */
   .gradient-text {
-    @apply bg-gradient-to-r from-fitness-primary via-fitness-secondary to-fitness-accent bg-clip-text text-transparent;
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-brand);
+  }
+
+  .bg-brand-gradient {
+    background-image: var(--gradient-brand);
+  }
+
+  .bg-brand-soft {
+    background-image: linear-gradient(135deg, rgb(29 78 216 / 0.05), rgb(14 165 233 / 0.05));
   }
 
   /* Ensure animated elements with delays start invisible */
@@ -276,4 +289,15 @@ html {
 .slider::-moz-range-thumb:hover {
   transform: scale(1.1);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Primary actions stay solid even when callers supply older background utilities. */
+.primary-cta {
+  background-color: var(--cta-background) !important;
+  background-image: none !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+.primary-cta:hover {
+  background-color: var(--cta-hover) !important;
 }

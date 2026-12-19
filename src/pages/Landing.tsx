@@ -96,7 +96,7 @@ const Landing = () => {
                 <span className="text-xs sm:text-sm font-medium text-primary">🌐</span>
               </Button>
               <Link to="/auth">
-                <Button className="bg-gradient-to-r from-fitness-primary to-fitness-secondary hover:shadow-lg hover:shadow-fitness-primary/30 transition-all duration-300 hover:scale-105 px-3 sm:px-6 py-2 text-sm sm:text-base font-semibold">
+                <Button className="hover:shadow-lg hover:shadow-fitness-primary/30 transition-all duration-300 hover:scale-105 px-3 sm:px-6 py-2 text-sm sm:text-base font-semibold">
                   <span className="hidden sm:inline">{t('Get Started')}</span>
                   <span className="sm:hidden">{t('Start')}</span>
                   
@@ -114,7 +114,7 @@ const Landing = () => {
  
       <main className="relative flex-grow">
         {/* Hero Section with Curved Bottom */}
-        <div className="relative bg-gradient-to-br from-white via-blue-50/30 to-green-50/30 pb-32 overflow-hidden">
+        <div className="relative bg-brand-soft pb-32 overflow-hidden">
           {/* Decorative Elements */}
           <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
             <div className="absolute -top-10 -right-10 w-72 h-72 bg-fitness-accent/10 rounded-full blur-3xl"></div>
@@ -125,7 +125,7 @@ const Landing = () => {
             <div className="text-center mb-16 space-y-8">
               <h2 className="text-6xl md:text-8xl font-black text-gray-900 mb-8 animate-fade-in-up leading-tight">
                 {t('Your Complete')}
-                <span className="block bg-gradient-to-r from-fitness-primary via-fitness-secondary to-fitness-accent bg-clip-text text-transparent mt-4 animate-shimmer" style={{
+                <span className="block bg-brand-gradient bg-clip-text text-transparent mt-4 animate-shimmer" style={{
                 backgroundSize: '200% auto'
               }}>
                   {t('Fitness Companion')}
@@ -142,12 +142,11 @@ const Landing = () => {
               animationDelay: '0.4s'
             }}>
                 <Link to="/auth" className="group">
-                  <Button size="lg" className="relative bg-gradient-to-r from-fitness-primary to-fitness-secondary hover:shadow-2xl hover:shadow-fitness-primary/40 text-lg px-16 py-8 font-bold text-white overflow-hidden transition-all duration-300 hover:scale-105">
+                  <Button size="lg" className="relative hover:shadow-2xl hover:shadow-fitness-primary/40 text-lg px-16 py-8 font-bold text-white overflow-hidden transition-all duration-300 hover:scale-105">
                     <span className="relative z-10 flex items-center gap-2">
                       {t('Start Free Today')}
                       <Zap className="h-5 w-5 group-hover:animate-pulse" />
                     </span>
-                    <div className="absolute inset-0 bg-gradient-to-r from-fitness-secondary to-fitness-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   </Button>
                 </Link>
               </div>
@@ -200,7 +199,7 @@ const Landing = () => {
         </div>
 
         {/* Featured on Radio Section */}
-        <div className="relative bg-gradient-to-r from-fitness-primary/5 via-fitness-secondary/5 to-fitness-accent/5 py-12">
+        <div className="relative bg-brand-soft py-12">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Feature slide navigation */}
             <div className="flex justify-center gap-3 mb-6">
@@ -210,7 +209,7 @@ const Landing = () => {
                   onClick={() => setFeatureSlide(idx)}
                   className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
                     featureSlide === idx
-                      ? 'bg-gradient-to-r from-fitness-primary to-fitness-secondary text-white shadow-lg'
+                      ? 'bg-brand-gradient text-white shadow-lg'
                       : 'bg-white/60 text-muted-foreground hover:bg-white border border-border'
                   }`}
                 >
@@ -223,7 +222,7 @@ const Landing = () => {
             <div className={`transition-all duration-500 ${featureSlide === 0 ? 'block' : 'hidden'}`}>
               <div className="flex flex-col md:flex-row items-center gap-8 bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-gray-100">
                 <div className="relative flex-shrink-0">
-                  <div className="absolute -inset-2 bg-gradient-to-r from-fitness-primary to-fitness-secondary rounded-2xl blur opacity-30"></div>
+                  <div className="absolute -inset-2 bg-brand-gradient rounded-2xl blur opacity-30"></div>
                   <div className="relative w-48 h-48 md:w-56 md:h-56 overflow-hidden rounded-2xl shadow-lg">
                     <img
                       src={paperjamImage}
@@ -248,7 +247,7 @@ const Landing = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Button className="bg-gradient-to-r from-fitness-primary to-fitness-secondary hover:shadow-lg hover:shadow-fitness-primary/30 transition-all duration-300 hover:scale-105 mt-2">
+                    <Button className="hover:shadow-lg hover:shadow-fitness-primary/30 transition-all duration-300 hover:scale-105 mt-2">
                       {t('Read the Article')} <ExternalLink className="ml-2 h-4 w-4" />
                     </Button>
                   </a>
@@ -261,7 +260,7 @@ const Landing = () => {
 
               <div className="flex flex-col md:flex-row items-center gap-8 bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-gray-100">
                 <div className="relative flex-shrink-0">
-                  <div className="absolute -inset-2 bg-gradient-to-r from-fitness-primary to-fitness-secondary rounded-2xl blur opacity-30"></div>
+                  <div className="absolute -inset-2 bg-brand-gradient rounded-2xl blur opacity-30"></div>
                   <div className="relative w-48 h-48 md:w-56 md:h-56 overflow-hidden rounded-2xl shadow-lg">
                     {[radioAraImage1, radioAraImage2, radioAraImage3].map((img, idx) => (
                       <img 
@@ -317,7 +316,7 @@ const Landing = () => {
                     target="_blank" 
                     rel="noopener noreferrer"
                   >
-                    <Button className="bg-gradient-to-r from-fitness-primary to-fitness-secondary hover:shadow-lg hover:shadow-fitness-primary/30 transition-all duration-300 hover:scale-105 mt-2">
+                    <Button className="hover:shadow-lg hover:shadow-fitness-primary/30 transition-all duration-300 hover:scale-105 mt-2">
                       {t('Listen to the Feature')} <ExternalLink className="ml-2 h-4 w-4" />
                     </Button>
                   </a>
@@ -330,7 +329,7 @@ const Landing = () => {
 
               <div className="flex flex-col md:flex-row items-center gap-8 bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-gray-100">
                 <div className="relative flex-shrink-0">
-                  <div className="absolute -inset-2 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl blur opacity-30"></div>
+                  <div className="absolute -inset-2 bg-brand-gradient rounded-2xl blur opacity-30"></div>
                   <div className="relative w-48 h-48 md:w-56 md:h-56 overflow-hidden rounded-2xl shadow-lg">
                     {[jelEvent1, jelEvent2].map((img, idx) => (
                       <img 
@@ -372,8 +371,8 @@ const Landing = () => {
                 </div>
                 <div className="flex-1 text-center md:text-left space-y-4">
                   <div className="flex items-center justify-center md:justify-start gap-2">
-                    <Trophy className="h-5 w-5 text-amber-500" />
-                    <span className="text-amber-500 font-bold text-sm tracking-widest uppercase">{t('Award Winner')}</span>
+                    <Trophy className="h-5 w-5 text-sky-500" />
+                    <span className="text-sky-500 font-bold text-sm tracking-widest uppercase">{t('Award Winner')}</span>
                   </div>
                   <h3 className="text-2xl md:text-3xl font-bold text-foreground">
                     {t('JEL Alumni Award at Vente en Commun')}
@@ -403,44 +402,44 @@ const Landing = () => {
             icon: Zap,
             title: t('Instant Workouts'),
             description: t('Generate personalized workouts in seconds based on your time, equipment, and goals.'),
-            gradient: 'from-fitness-primary to-blue-600',
+            gradient: 'bg-brand-gradient',
             delay: '0s'
           }, {
             icon: Calendar,
             title: t('30-Day Plans'),
             description: t('Month-long programs that adapt to your fitness level and available equipment.'),
-            gradient: 'from-fitness-secondary to-green-600',
+            gradient: 'bg-brand-gradient',
             delay: '0.1s'
           }, {
             icon: Apple,
             title: t('7-Day Diet Plans'),
             description: t('Personalized meal plans with nutritional guidance for your goals.'),
-            gradient: 'from-fitness-accent to-yellow-600',
+            gradient: 'bg-brand-gradient',
             delay: '0.2s'
           }, {
             icon: Camera,
             title: t('AI Food Tracker'),
             description: t('Log meals with photos and track nutrition automatically using AI.'),
-            gradient: 'from-blue-500 to-indigo-600',
+            gradient: 'bg-brand-gradient',
             delay: '0.3s'
           }, {
             icon: MessageCircle,
             title: t('AI Fitness Coach'),
             description: t('Get instant answers to fitness questions 24/7.'),
-            gradient: 'from-green-500 to-emerald-600',
+            gradient: 'bg-brand-gradient',
             delay: '0.4s'
           }, {
             icon: BookOpen,
             title: t('Fitness Blogs'),
             description: t('Simple tips for a healthier lifestyle.'),
-            gradient: 'from-purple-500 to-pink-600',
+            gradient: 'bg-brand-gradient',
             delay: '0.5s'
           }].map((feature, idx) => <Card key={idx} className="group relative overflow-hidden border-2 border-transparent hover:border-gray-200 bg-white hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 animate-fade-in-up" style={{
             animationDelay: feature.delay
           }}>
-                <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
+                <div className={`absolute inset-0 ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
                 <CardHeader className="pb-4 relative">
-                  <div className={`mx-auto bg-gradient-to-br ${feature.gradient} w-20 h-20 rounded-2xl flex items-center justify-center mb-6 shadow-lg transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-6`}>
+                  <div className={`mx-auto ${feature.gradient} w-20 h-20 rounded-2xl flex items-center justify-center mb-6 shadow-lg transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-6`}>
                     <feature.icon className="h-10 w-10 text-white" />
                   </div>
                   <CardTitle className="text-2xl font-bold mb-2 group-hover:text-fitness-primary transition-colors duration-300">
@@ -454,7 +453,7 @@ const Landing = () => {
                 </CardContent>
                 
                 {/* Decorative corner accent */}
-                <div className={`absolute -bottom-8 -right-8 w-32 h-32 bg-gradient-to-br ${feature.gradient} opacity-10 rounded-full blur-2xl group-hover:opacity-20 transition-opacity duration-500`}></div>
+                <div className={`absolute -bottom-8 -right-8 w-32 h-32 ${feature.gradient} opacity-10 rounded-full blur-2xl group-hover:opacity-20 transition-opacity duration-500`}></div>
               </Card>)}
           </div>
         </div>
@@ -468,7 +467,7 @@ const Landing = () => {
 
        {/* Reviews Section */}
       <div className="relative py-24 overflow-hidden" style={{
-        background: 'linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #dcfce7 100%)'
+        background: 'linear-gradient(135deg, rgb(29 78 216 / 0.05), rgb(14 165 233 / 0.05))'
       }}>
   {/* Dot Pattern Overlay */}
   <div className="absolute inset-0 opacity-20" style={{
@@ -526,7 +525,7 @@ const Landing = () => {
         {/* Final CTA with Gradient and Glow */}
         <div className="relative py-24 overflow-hidden">
           {/* Animated gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-fitness-primary via-fitness-secondary to-fitness-accent opacity-95"></div>
+          <div className="absolute inset-0 bg-brand-gradient opacity-95"></div>
           
           {/* Glowing orbs */}
           <div className="absolute top-10 left-10 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-glow"></div>
@@ -552,7 +551,7 @@ const Landing = () => {
 
               <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-8">
                 <Link to="/auth" className="group">
-                  <Button size="lg" className="relative bg-white text-fitness-primary hover:bg-gray-50 px-16 py-8 text-xl font-bold shadow-2xl shadow-black/20 overflow-hidden transition-all duration-300 hover:scale-110">
+                  <Button size="lg" className="relative px-16 py-8 text-xl font-bold shadow-2xl shadow-black/20 overflow-hidden transition-all duration-300 hover:scale-110">
                     <span className="relative z-10 flex items-center gap-3">
                       {t('Start Your Free Journey')}
                       <TrendingUp className="h-6 w-6 group-hover:translate-x-1 transition-transform duration-300" />

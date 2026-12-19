@@ -660,7 +660,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
         <CardContent>
           <div className="flex flex-col sm:flex-row mb-4 border-b gap-1 sm:gap-0">
             <Button
-              variant={activeSection === 'warmup' ? 'default' : 'ghost'}
+              variant={activeSection === 'warmup' ? 'selected' : 'ghost'}
               onClick={() => setActiveSection('warmup')}
               className={`text-xs sm:text-sm flex-1 sm:flex-none ${activeSection === 'warmup' ? 'bg-fitness-primary text-white' : ''}`}
             >
@@ -668,14 +668,14 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
               {t('5-Min Warmup')}
             </Button>
             <Button
-              variant={activeSection === 'main' ? 'default' : 'ghost'}
+              variant={activeSection === 'main' ? 'selected' : 'ghost'}
               onClick={() => setActiveSection('main')}
               className={`text-xs sm:text-sm flex-1 sm:flex-none ${activeSection === 'main' ? 'bg-fitness-primary text-white' : ''}`}
             >
               {t('Main Workout')}
             </Button>
             <Button
-              variant={activeSection === 'cooldown' ? 'default' : 'ghost'}
+              variant={activeSection === 'cooldown' ? 'selected' : 'ghost'}
               onClick={() => setActiveSection('cooldown')}
               className={`text-xs sm:text-sm flex-1 sm:flex-none ${activeSection === 'cooldown' ? 'bg-fitness-primary text-white' : ''}`}
             >
@@ -717,7 +717,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
             <p className="text-sm text-muted-foreground mb-2">{t('How did it feel? (optional)')}</p>
             <div className="grid grid-cols-3 gap-2">
               {(['easy', 'just right', 'hard'] as const).map((f) => (
-                <Button key={f} type="button" size="sm" variant={feel === f ? 'default' : 'outline'} onClick={() => setFeel(feel === f ? undefined : f)} className="active:scale-95">
+                <Button key={f} type="button" size="sm" variant={feel === f ? 'selected' : 'outline'} onClick={() => setFeel(feel === f ? undefined : f)} className="active:scale-95">
                   {t(f === 'easy' ? 'Easy' : f === 'hard' ? 'Hard' : 'Just right')}
                 </Button>
               ))}

@@ -9,7 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 shadow-sm hover:shadow-md",
+        default: "primary-cta active:scale-95 shadow-sm hover:shadow-md",
+        selected: "bg-fitness-primary text-white hover:bg-fitness-primary/90 active:scale-95",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-95 shadow-sm hover:shadow-md",
         outline:
@@ -19,7 +20,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground active:scale-95",
         link: "text-primary underline-offset-4 hover:underline",
         glass: "backdrop-blur-xl bg-white/70 dark:bg-black/30 border border-white/20 dark:border-white/10 text-foreground hover:bg-white/80 dark:hover:bg-black/40 active:scale-95 shadow-sm hover:shadow-md",
-        gradient: "bg-gradient-to-r from-fitness-primary to-fitness-secondary text-white hover:shadow-lg active:scale-95",
+        gradient: "primary-cta hover:shadow-lg active:scale-95",
         gradientOutline: "border-2 border-fitness-primary bg-transparent text-fitness-primary hover:bg-fitness-primary hover:text-white active:scale-95",
       },
       size: {

@@ -25,7 +25,7 @@ const Index = () => {
 
       <div className="max-w-6xl mx-auto">
         <div className="mb-16 text-center">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-fitness-primary to-fitness-secondary bg-clip-text text-transparent">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-brand-gradient bg-clip-text text-transparent">
             {t('Welcome to QuickFit')}
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
@@ -47,7 +47,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <Calendar className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -64,7 +64,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <Zap className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -90,7 +90,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <UtensilsCrossed className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -107,7 +107,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <Camera className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -133,7 +133,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <Scale className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -150,7 +150,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <History className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -176,7 +176,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <Crown className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
@@ -193,7 +193,7 @@ const Index = () => {
                 className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
               >
                 <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 p-3 shadow-md">
+                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
                     <BookOpen className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">

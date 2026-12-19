@@ -60,7 +60,7 @@ const TermsOfServiceContent = () => {
 
       <section>
         <h3 className="text-lg font-semibold mb-2">6. Health and Medical Disclaimer</h3>
-        <p className="font-semibold text-amber-600">IMPORTANT: READ CAREFULLY</p>
+        <p className="font-semibold text-sky-600">IMPORTANT: READ CAREFULLY</p>
         <p className="mt-2">QuickFit provides general fitness and nutrition information for educational purposes only. Our Service is NOT:</p>
         <ul className="list-disc pl-6 mt-2 space-y-1">
           <li>A substitute for professional medical advice, diagnosis, or treatment</li>

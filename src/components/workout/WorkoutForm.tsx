@@ -195,7 +195,7 @@ const WorkoutForm = ({ onSubmit, previousWorkouts = [] }: WorkoutFormProps) => {
                 <Button
                   key={time}
                   type="button"
-                  variant={formData.time === time ? "default" : "outline"}
+                  variant={formData.time === time ? "selected" : "outline"}
                   onClick={() => handleTimeChange(time)}
                   className={formData.time === time ? "bg-fitness-primary hover:bg-fitness-primary/90" : ""}
                 >
@@ -218,7 +218,7 @@ const WorkoutForm = ({ onSubmit, previousWorkouts = [] }: WorkoutFormProps) => {
                 <Button
                   key={value}
                   type="button"
-                  variant={formData.equipment.includes(value) ? "default" : "outline"}
+                  variant={formData.equipment.includes(value) ? "selected" : "outline"}
                   onClick={() => toggleEquipment(value)}
                   className={formData.equipment.includes(value) ? "bg-fitness-primary hover:bg-fitness-primary/90" : ""}
                 >
@@ -261,7 +261,7 @@ const WorkoutForm = ({ onSubmit, previousWorkouts = [] }: WorkoutFormProps) => {
                 <Button
                   key={value}
                   type="button"
-                  variant={formData.muscleGroups.includes(value) ? "default" : "outline"}
+                  variant={formData.muscleGroups.includes(value) ? "selected" : "outline"}
                   onClick={() => toggleMuscleGroup(value)}
                   className={formData.muscleGroups.includes(value) ? "bg-fitness-primary hover:bg-fitness-primary/90" : ""}
                 >
@@ -287,7 +287,7 @@ const WorkoutForm = ({ onSubmit, previousWorkouts = [] }: WorkoutFormProps) => {
                 <Button
                   key={value}
                   type="button"
-                  variant={(formData.bodyPains || []).includes(value) ? "default" : "outline"}
+                  variant={(formData.bodyPains || []).includes(value) ? "selected" : "outline"}
                   onClick={() => toggleBodyPain(value)}
                   className={(formData.bodyPains || []).includes(value) ? "bg-fitness-primary hover:bg-fitness-primary/90" : ""}
                 >

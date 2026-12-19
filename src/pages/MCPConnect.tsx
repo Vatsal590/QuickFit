@@ -205,8 +205,8 @@ const MCPConnect = () => {
             </Button>
 
             {newToken && (
-              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-3">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 text-sm font-medium">
+              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400 text-sm font-medium">
                   <AlertTriangle className="h-4 w-4" />
                   Save this now — it won't be shown again.
                 </div>

@@ -762,7 +762,7 @@ const DietPlan = () => {
         <Button
           key={option.value}
           type="button"
-          variant={currentTime === option.value ? 'default' : 'outline'}
+          variant={currentTime === option.value ? 'selected' : 'outline'}
           size="sm"
           onClick={() => updateInlineCookTime(mealType, option.value)}
           className="h-7 px-2 text-xs"
@@ -978,7 +978,7 @@ const DietPlan = () => {
                         <Button
                           key={option.value}
                           type="button"
-                          variant={editFormData.breakfast_cook_time === option.value ? 'default' : 'outline'}
+                          variant={editFormData.breakfast_cook_time === option.value ? 'selected' : 'outline'}
                           size="sm"
                           onClick={() => setEditFormData(prev => ({ ...prev, breakfast_cook_time: option.value }))}
                           className="w-full text-xs"
@@ -1003,7 +1003,7 @@ const DietPlan = () => {
                         <Button
                           key={option.value}
                           type="button"
-                          variant={editFormData.lunch_cook_time === option.value ? 'default' : 'outline'}
+                          variant={editFormData.lunch_cook_time === option.value ? 'selected' : 'outline'}
                           size="sm"
                           onClick={() => setEditFormData(prev => ({ ...prev, lunch_cook_time: option.value }))}
                           className="w-full text-xs"
@@ -1028,7 +1028,7 @@ const DietPlan = () => {
                         <Button
                           key={option.value}
                           type="button"
-                          variant={editFormData.dinner_cook_time === option.value ? 'default' : 'outline'}
+                          variant={editFormData.dinner_cook_time === option.value ? 'selected' : 'outline'}
                           size="sm"
                           onClick={() => setEditFormData(prev => ({ ...prev, dinner_cook_time: option.value }))}
                           className="w-full text-xs"

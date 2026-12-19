@@ -201,7 +201,7 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
                       <Button
                         key={value}
                         type="button"
-                        variant={selectedPains.includes(value) ? "default" : "outline"}
+                        variant={selectedPains.includes(value) ? "selected" : "outline"}
                         onClick={() => toggleBodyPain(value)}
                         className={selectedPains.includes(value) ? "bg-fitness-primary hover:bg-fitness-primary/90" : ""}
                         size="sm"
