@@ -17,6 +17,7 @@ import { Message, MessageContent, MessageResponse, MessageActions } from "@/comp
 import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { routeCoachQuestion, type CoachRoute } from "@/lib/coachRouting";
+import { GYMOTHY_QUIPS, nextQuip } from "@/lib/gymothyQuips";
 
 type Msg = { role: "user" | "bot"; text: string; question?: string; voted?: 1 | -1; voteable?: boolean; human?: boolean };
 const MIN_INTERVAL_MS = 1500; // debounce: never fire calls in quick succession
@@ -36,6 +37,7 @@ export default function Mascot() {
   const [live, setLive] = useState<LiveWorkout>(getLiveWorkout());
   const [bubble, setBubble] = useState<string | null>(null);
   const lastTipFor = useRef<string | null>(null);
+  const lastQuip = useRef<{ at: number | null; index: number | null }>({ at: null, index: null });
   const { pathname } = useLocation();
   const lastSend = useRef(0);
   const [recallUnavailable, setRecallUnavailable] = useState(false);
@@ -66,10 +68,22 @@ export default function Mascot() {
   // Landing page: gently invite visitors to ask a question (once per visit).
   useEffect(() => {
     if (pathname !== "/" || user || open || sessionStorage.getItem("mascot-invited")) return;
-    const id = setTimeout(() => { setBubble(t("Your next workout, your next meal, your next move. Meet Coach Q.")); sessionStorage.setItem("mascot-invited", "1"); }, 3000);
+    const id = setTimeout(() => { setBubble(t("Your next workout, your next meal, your next move. Meet Gymothy.")); sessionStorage.setItem("mascot-invited", "1"); }, 3000);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, user, open]);
+  // Signed-in: an occasional closable one-liner from Gymothy (never during a live workout, where tips take the bubble).
+  useEffect(() => {
+    if (!user || open || live) return;
+    const id = setTimeout(() => {
+      const index = nextQuip(lastQuip.current.at, lastQuip.current.index, Date.now());
+      if (index === null) return;
+      lastQuip.current = { at: Date.now(), index };
+      setBubble(t(GYMOTHY_QUIPS[index]));
+    }, 4000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, user, open, live]);
   useEffect(() => { if (open) setBubble(null); }, [open]);
 
   useEffect(() => {
@@ -80,7 +94,7 @@ export default function Mascot() {
     previousAccount.current = user?.id;
     setMsgs([]); setBubble(null); setConsented(null); setBusy(false); sending.current = false;
     previousRoute.current = undefined;
-    setRecallUnavailable(false); lastTipFor.current = null; session.current = rid();
+    setRecallUnavailable(false); lastTipFor.current = null; lastQuip.current = { at: null, index: null }; session.current = rid();
     clearCoachContext(); setLive(null);
   }, [user?.id]);
 
@@ -190,7 +204,7 @@ export default function Mascot() {
             <PromptInput onSubmit={({ text }) => send(text)} maxFiles={0} className="[&>[data-slot=input-group]]:rounded-2xl [&>[data-slot=input-group]]:bg-muted/50">
               <PromptInputTextarea autoFocus value={input} onChange={(e) => setInput(e.target.value)} maxLength={user ? 2000 : 500} placeholder={t(user ? live ? "Ask about this exercise..." : "What's your next move?" : "Ask about QuickFit...")} aria-label={t("Type your question...")} disabled={busy} className="min-h-12 max-h-24 px-3 py-3" />
               <PromptInputFooter className="px-3 pb-2 pt-0 justify-between">
-                <span className="text-xs text-muted-foreground">{t(user && live ? "Current workout attached" : "Ask Coach Q")}</span>
+                <span className="text-xs text-muted-foreground">{t(user && live ? "Current workout attached" : "Ask Gymothy")}</span>
                 <PromptInputSubmit status={busy ? "submitted" : "ready"} disabled={busy || !input.trim()} aria-label={t("Send")} className="h-8 w-8 rounded-full" children={busy ? undefined : <ArrowUp className="h-4 w-4" />} />
               </PromptInputFooter>
             </PromptInput>
@@ -202,10 +216,10 @@ export default function Mascot() {
         </div>
       )}
       {bubble && !open && (
-        <div className="fixed z-50 bottom-24 right-5 max-w-[16rem] rounded-2xl rounded-br-sm border border-border bg-background/95 backdrop-blur-xl shadow-xl px-4 py-3 text-sm motion-safe:animate-in motion-safe:fade-in duration-300">
+        <div role="status" data-testid="gymothy-popup" className="fixed z-50 bottom-24 right-5 max-w-[18rem] rounded-2xl rounded-br-sm border border-border bg-background/95 backdrop-blur-xl shadow-xl px-4 py-3 text-sm motion-safe:animate-in motion-safe:fade-in duration-300">
           <div className="flex items-center gap-1.5 mb-1 text-xs font-semibold text-primary"><Brain className="h-3.5 w-3.5" />{MASCOT.name}</div>
           <Button variant="ghost" onClick={() => setOpen(true)} className="text-left whitespace-normal h-auto p-0 justify-start font-normal">{bubble}</Button>
-          <Button variant="secondary" size="icon" onClick={() => setBubble(null)} aria-label={t("Close")} className="absolute -top-2 -left-2 h-6 w-6 rounded-full"><X className="h-3 w-3" /></Button>
+          <Button variant="secondary" size="icon" onClick={() => setBubble(null)} aria-label={t("Close")} className="absolute -top-3 -left-3 h-8 w-8 rounded-full shadow-md"><X className="h-4 w-4" /></Button>
         </div>
       )}
       <Button variant="ghost" onClick={() => setOpen((o) => !o)} aria-label={t("Ask {name}").replace("{name}", MASCOT.name)}

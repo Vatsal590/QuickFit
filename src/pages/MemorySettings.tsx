@@ -45,7 +45,7 @@ export default function MemorySettings() {
         <Card className="glass-card">
           <CardHeader>
             <CardTitle>{t("Training memory")}</CardTitle>
-            <CardDescription>{t("Coach Q can remember your equipment, goals, plans, logged meals and training feedback to give advice that fits you. Memory is optional and you can delete it at any time.")}</CardDescription>
+            <CardDescription>{t("Gymothy can remember your equipment, goals, plans, logged meals and training feedback to give advice that fits you. Memory is optional and you can delete it at any time.")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {loading ? <p className="text-sm text-muted-foreground">{t("Loading...")}</p> : status?.consented ? (

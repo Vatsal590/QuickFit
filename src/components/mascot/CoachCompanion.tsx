@@ -27,7 +27,7 @@ export default function CoachCompanion({ signedIn, live, context, hasConversatio
     { icon: Utensils, title: "Find my next meal", question: "Suggest a meal that fits my goals" },
     { icon: CalendarDays, title: "Plan my next week", question: "Help me plan my next week" },
   ] : [
-    { icon: Brain, title: "How does training memory work?", question: "How does Coach Q remember me?" },
+    { icon: Brain, title: "How does training memory work?", question: "How does Gymothy remember me?" },
     { icon: Dumbbell, title: "Find my next workout", question: "How do I use Instant Workout?" },
     { icon: Footprints, title: "Where should I start?", question: "What can I do with QuickFit?" },
   ];

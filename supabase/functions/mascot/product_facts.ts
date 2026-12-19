@@ -24,5 +24,7 @@ Privacy: QuickFit only collects the data it needs to run the app. You must be 13
 
 Training memory is optional. If you turn it on in Memory settings, QuickFit remembers your completed workouts, meals, weight entries and reported pain so your coach and workouts can adapt to you. You can delete this memory at any time with "Delete my memory".
 
+Gymothy is QuickFit's AI coach and mascot (previously called Coach Q). He is funny and a little sarcastic but always encouraging, gives workout, exercise and meal alternatives when asked, and recommends seeing a doctor or physiotherapist for pain or injuries. Tap his icon in the bottom corner to ask him anything.
+
 To contact a human, email QuickFit support at quickfit06@gmail.com.
 `;

@@ -2,7 +2,7 @@ import { z } from "npm:zod@3";
 import { corsHeaders, json, userId, ai } from "../_shared/http.ts";
 import { chat, BasiraError } from "../_shared/basira.ts";
 import { SessionContext, Conversation, userCoachContext } from '../_shared/coach-context.ts';
-import { CONTEXT_RULES } from '../_shared/coach-rules.ts';
+import { CONTEXT_RULES, PERSONA } from '../_shared/coach-rules.ts';
 
 const Body = z.object({
   message: z.string().trim().min(1).max(2000),
@@ -13,7 +13,7 @@ const Body = z.object({
   history: Conversation,
 });
 
-const RULES = "You are the QuickFit fitness coach. Give general fitness guidance only, never medical advice; for pain or health conditions suggest seeing a professional. Stay consistent with any advice you gave before.";
+const RULES = `${PERSONA} Stay consistent with any advice you gave before.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

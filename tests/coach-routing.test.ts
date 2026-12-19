@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { routeCoachQuestion } from "../src/lib/coachRouting";
 
 const user = { signedIn: true, liveWorkout: false };
-describe("Ask Coach Q automatic routing", () => {
+describe("Ask Gymothy automatic routing", () => {
   test("product questions go to verified product answers", () => {
     expect(routeCoachQuestion("Is QuickFit free?", user)).toBe("help");
     expect(routeCoachQuestion("How does the AI food tracker work?", user)).toBe("help");

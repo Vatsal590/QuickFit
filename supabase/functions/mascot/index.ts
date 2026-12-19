@@ -4,7 +4,7 @@ import { PRODUCT_FACTS_MD } from "./product_facts.ts";
 import { PRODUCT_ACCESS } from '../_shared/product-access.ts';
 import { createEntity, remember, recall, chat, BasiraError } from "../_shared/basira.ts";
 import { SessionContext, Conversation, userCoachContext } from '../_shared/coach-context.ts';
-import { CONTEXT_RULES } from '../_shared/coach-rules.ts';
+import { CONTEXT_RULES, PERSONA as VOICE } from '../_shared/coach-rules.ts';
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("ask"), message: z.string().trim().min(1).max(500), language: z.string().max(30).default("English") }),
@@ -13,7 +13,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("vote"), question: z.string().max(500), answer: z.string().max(2000), vote: z.union([z.literal(1), z.literal(-1)]) }),
 ]);
 
-const PERSONA = "You are Coach Q, QuickFit's friendly mascot. Answer in at most 3 short sentences. Be warm and encouraging, never pushy.";
+const PERSONA = `${VOICE} Answer in at most 3 short sentences.`;
 
 /** Local fallback when the memory service is down: keyword match over the same product facts. */
 function localFacts(q: string, limit: number): string[] {
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
   if (body.action === "workout_tip") {
     if (!uid) return json({ tip: null }, 401);
     const personal = await userCoachContext(uid, body.context, body.question || body.exercise);
-    const rules = `${PERSONA} ${CONTEXT_RULES} You are coaching during the user's exact generated workout. Give a practical tip that fits the current exercise and planned sets/reps. If asked for an alternative, offer a suitable replacement within their selected equipment and constraints; otherwise do not add exercises. Advice is general fitness guidance, not medical advice. Reply in ${body.language}.`;
+    const rules = `${PERSONA} ${CONTEXT_RULES} You are coaching during the user's exact generated workout. Give a practical tip that fits the current exercise and planned sets/reps. If asked for an alternative, name a suitable replacement within their selected equipment and constraints, with sets and reps; otherwise do not add exercises. Advice is general fitness guidance, not medical advice. Reply in ${body.language}.`;
     const input = `${personal.prompt}\nConversation: ${JSON.stringify(body.history)}\nWorkout: ${body.workout}\nCurrent exercise: ${body.exercise}\nPlan: ${body.detail}\n${body.question ? "User asks: " + body.question : "Give a tip for this exercise."}`;
     if (personal.row?.consent_at && personal.row.entity_id && body.sessionId && body.turnId) {
       try {

@@ -77,13 +77,13 @@ The AI Coach can help users:
 - Provide guidance based on saved profile, preferences, allergies, and goals
 - Remember relevant training context with user consent
 
-### Coach Q
+### Gymothy
 
-**Coach Q** is QuickFit’s AI coach and mascot. It appears on the landing page to introduce the product and can answer questions about QuickFit’s features.
+**Gymothy** is QuickFit’s AI coach and mascot. It appears on the landing page to introduce the product and can answer questions about QuickFit’s features.
 
-During a workout, Coach Q can provide live tips for the selected exercise. In the AI Coach tab, users can have a more detailed conversation about their training, nutrition, plans, and progress.
+During a workout, Gymothy can provide live tips for the selected exercise. In the AI Coach tab, users can have a more detailed conversation about their training, nutrition, plans, and progress.
 
-Coach Q is designed to be helpful, but it is not a replacement for medical advice. QuickFit displays a medical disclaimer in the AI Coach experience.
+Gymothy is designed to be helpful, but it is not a replacement for medical advice. QuickFit displays a medical disclaimer in the AI Coach experience.
 
 ## Memory and Personalization
 
