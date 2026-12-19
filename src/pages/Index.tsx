@@ -7,13 +7,10 @@ import {
   Scale,
   Camera,
   UtensilsCrossed,
-  Crown,
-  BookOpen,
   Dumbbell,
   Zap,
 } from 'lucide-react';
 import { useTranslation } from '@/contexts/TranslationContext';
-import { Button } from "@/components/ui/button";
 import WeeklyInsightCard from '@/components/fitness/WeeklyInsightCard';
 
 const Index = () => {
@@ -164,48 +161,6 @@ const Index = () => {
             </div>
           </div>
 
-          {/* More Section */}
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-fitness-primary" />
-              {t('More')}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button
-                onClick={() => navigate('/premium')}
-                className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
-                    <Crown className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold mb-2">{t('Premium')}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {t('Get QuickFit Pro access')}
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              <button
-                onClick={() => navigate('/blogs')}
-                className="group relative overflow-hidden glass-card p-6 text-left transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="rounded-xl bg-brand-gradient p-3 shadow-md">
-                    <BookOpen className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold mb-2">{t('Fitness Blogs')}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {t('Tips and guides')}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </PageContainer>
