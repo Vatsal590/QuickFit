@@ -14,7 +14,22 @@ import WorkoutPlanGenerator from './WorkoutPlanGenerator';
 import { Target, Dumbbell, Calendar, HeartPulse, Loader2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { fetchConditionGuidance } from '@/lib/conditionGuidance';
-import { CONDITION_MAX_LENGTH, MAX_AGE, MIN_AGE, normalizeGuidance } from '@/lib/trainingProfile';
+import { CONDITION_MAX_LENGTH, EMPHASES, MAX_AGE, MIN_AGE, lowImpactDefault, normalizeExperience, normalizeFocus, normalizeGuidance } from '@/lib/trainingProfile';
+import { Switch } from '@/components/ui/switch';
+import type { Emphasis } from '@/types';
+
+const PRIORITY_LABELS: Record<Emphasis, string> = {
+  upper_push: 'Chest, shoulders & triceps',
+  upper_pull: 'Back & biceps',
+  lower_quad: 'Quads',
+  lower_posterior: 'Hamstrings & lower back',
+  glutes: 'Glutes',
+  core: 'Core',
+  power: 'Power',
+  balance: 'Balance',
+  mobility: 'Mobility',
+  conditioning: 'Cardio & conditioning',
+};
 import ectomorphImage from '@/assets/ectomorph-body-type.jpg';
 import mesomorphImage from '@/assets/mesomorph-body-type.jpg';
 import endomorphImage from '@/assets/endomorph-body-type.jpg';
@@ -43,6 +58,10 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
     age: '',
     gender: '',
     health_condition: '',
+    experience_level: '',
+    exercise_focus: 'auto',
+    focus_priorities: [] as string[],
+    low_impact_mode: null as boolean | null,
     fitness_goal: '',
     body_type: [] as string[],
     workout_days_per_week: '',
@@ -61,6 +80,10 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
         age: profile.age ? profile.age.toString() : '',
         gender: profile.gender || '',
         health_condition: profile.health_condition || '',
+        experience_level: normalizeExperience(profile.experience_level) || '',
+        exercise_focus: normalizeFocus(profile.exercise_focus),
+        focus_priorities: profile.focus_priorities || [],
+        low_impact_mode: typeof profile.low_impact_mode === 'boolean' ? profile.low_impact_mode : null,
         fitness_goal: profile.fitness_goal,
         body_type: Array.isArray(profile.body_type) ? profile.body_type : [profile.body_type],
         workout_days_per_week: profile.workout_days_per_week.toString(),
@@ -164,6 +187,10 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
         gender: (formData.gender || null) as 'male' | 'female' | 'other' | null,
         health_condition: condition || null,
         condition_guidance: guidance,
+        experience_level: formData.experience_level || null,
+        exercise_focus: formData.exercise_focus,
+        focus_priorities: formData.exercise_focus === 'custom' ? formData.focus_priorities : [],
+        low_impact_mode: formData.low_impact_mode,
         fitness_goal: formData.fitness_goal,
         body_type: formData.body_type,
         workout_days_per_week: parseInt(formData.workout_days_per_week),
@@ -239,6 +266,10 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
     setShowSummary(false);
     onClose();
   };
+
+  // Low-impact mode follows the default for this age and condition until the switch is moved
+  const lowImpactAuto = lowImpactDefault({ age: formData.age ? Number(formData.age) : null, health_condition: formData.health_condition });
+  const lowImpactChecked = formData.low_impact_mode ?? lowImpactAuto.on;
 
   return (
     <>
@@ -349,6 +380,84 @@ const FitnessProfileForm = ({ isOpen, onClose, onPlanGenerated }: FitnessProfile
                 <p className="text-xs text-muted-foreground">
                   {t('This is health information. It is used only to adapt your plans and is read by our AI provider to do so. Leave it empty if you prefer; under 16, ask a parent or guardian first. General fitness guidance, not medical advice.')}
                 </p>
+              </CardContent>
+            </Card>
+
+            {/* Personalised for you */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">{t('Personalised for you')}</CardTitle>
+                <CardDescription>
+                  {t('QuickFit picks and weights exercises for you. These settings let you steer it; the safety rules always apply.')}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <Label htmlFor="experience_level">{t('Experience level')}</Label>
+                    <Select value={formData.experience_level} onValueChange={(value) => setFormData(prev => ({ ...prev, experience_level: value }))}>
+                      <SelectTrigger id="experience_level">
+                        <SelectValue placeholder={t('Select your level')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="beginner">{t('Beginner')}</SelectItem>
+                        <SelectItem value="intermediate">{t('Intermediate')}</SelectItem>
+                        <SelectItem value="advanced">{t('Advanced')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="exercise_focus">{t('Exercise focus')}</Label>
+                    <Select value={formData.exercise_focus} onValueChange={(value) => setFormData(prev => ({ ...prev, exercise_focus: value }))}>
+                      <SelectTrigger id="exercise_focus">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="auto">{t('Auto – tuned to your profile')}</SelectItem>
+                        <SelectItem value="balanced">{t('Balanced – every area gets equal attention')}</SelectItem>
+                        <SelectItem value="custom">{t('Custom – I choose my priorities')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                {formData.exercise_focus === 'custom' && (
+                  <div>
+                    <Label className="text-sm font-medium">{t('My priorities')}</Label>
+                    <div className="grid grid-cols-2 gap-3 mt-2">
+                      {EMPHASES.map((area) => (
+                        <div key={area} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`priority-${area}`}
+                            checked={formData.focus_priorities.includes(area)}
+                            onCheckedChange={(checked) => setFormData(prev => ({
+                              ...prev,
+                              focus_priorities: checked
+                                ? [...prev.focus_priorities, area]
+                                : prev.focus_priorities.filter(a => a !== area)
+                            }))}
+                          />
+                          <Label htmlFor={`priority-${area}`} className="text-sm font-normal">{t(PRIORITY_LABELS[area])}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <Label htmlFor="low_impact_mode">{t('Low-impact mode')}</Label>
+                    <p className="text-xs text-muted-foreground">{t('Leaves out jumps, sprints and other high-impact moves.')}</p>
+                  </div>
+                  <Switch
+                    id="low_impact_mode"
+                    checked={lowImpactChecked}
+                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, low_impact_mode: checked }))}
+                  />
+                </div>
+                {!lowImpactChecked && formData.low_impact_mode === null && lowImpactAuto.suggested && (
+                  <p className="rounded-xl bg-fitness-primary/10 px-3 py-2 text-sm text-foreground">
+                    {t('Low-impact mode is recommended for you. Turn it on to leave out jumps and other high-impact moves.')}
+                  </p>
+                )}
               </CardContent>
             </Card>
 

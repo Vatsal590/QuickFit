@@ -1,6 +1,7 @@
 import { Exercise, Equipment, MuscleGroup } from "../types";
+import { EXERCISE_META } from "./exerciseMeta";
 
-export const exercises: Exercise[] = [
+const baseExercises: Exercise[] = [
   // Chest exercises
   {
     id: "push-up",
@@ -1199,6 +1200,46 @@ export const exercises: Exercise[] = [
     description: "Hang from the bar with palms facing you, hands shoulder-width apart. Pull until your chin clears the bar, then lower with control."
   },
   {
+    id: "band-assisted-pull-up",
+    name: "Band-Assisted Pull-up",
+    muscleGroup: "back",
+    equipment: ["pull-up bar", "resistance bands"],
+    sets: 3,
+    reps: 8,
+    restTime: 60,
+    description: "Loop a resistance band over the bar and place one knee or foot in it. Hang with palms facing away, pull until your chin clears the bar, then lower with control. Use a lighter band as you get stronger."
+  },
+  {
+    id: "band-assisted-chin-up",
+    name: "Band-Assisted Chin-up",
+    muscleGroup: "back",
+    equipment: ["pull-up bar", "resistance bands"],
+    sets: 3,
+    reps: 8,
+    restTime: 60,
+    description: "Loop a resistance band over the bar and place one knee or foot in it. Hang with palms facing you, pull until your chin clears the bar, then lower with control."
+  },
+  {
+    id: "reverse-snow-angel",
+    name: "Reverse Snow Angel",
+    muscleGroup: "back",
+    equipment: ["none"],
+    sets: 3,
+    reps: 12,
+    restTime: 45,
+    description: "Lie face down with arms by your sides, palms down. Lift your chest and hands slightly, sweep your arms in a wide arc until they are overhead, then sweep back, squeezing your shoulder blades together."
+  },
+  {
+    id: "prone-y-raise",
+    name: "Prone Y Raise",
+    muscleGroup: "back",
+    equipment: ["none"],
+    sets: 3,
+    reps: 12,
+    restTime: 45,
+    description: "Lie face down with arms stretched overhead in a Y shape, thumbs up. Pull your shoulder blades back and down to lift your arms off the floor, pause, then lower slowly."
+  },
+  {
     id: "dead-hang",
     name: "Dead Hang",
     muscleGroup: "back",
@@ -1207,7 +1248,7 @@ export const exercises: Exercise[] = [
     reps: 20,
     restTime: 60,
     impact: "low",
-    description: "Hang from the bar with straight arms and active shoulders for the given number of seconds. Builds grip strength and shoulder stability."
+    description: "Hang from the bar with straight arms and active shoulders for the given number of seconds. Grip and shoulder strength."
   },
   {
     id: "seated-dumbbell-shoulder-press",
@@ -1599,8 +1640,15 @@ export const exercises: Exercise[] = [
   }
 ];
 
+// Every exercise carries its rest category, emphasis, impact, technical flag, age bands and movement pattern.
+export const exercises: Exercise[] = baseExercises.map(ex => ({ ...ex, ...EXERCISE_META[ex.id] }));
 
-const shuffle = <T>(arr: T[]): T[] => [...arr].sort(() => Math.random() - 0.5);
+/** Exercises that list several pieces of equipment as "any of these", except those marked here, which need all of them. */
+export const NEEDS_ALL_EQUIPMENT = new Set(["band-assisted-pull-up", "band-assisted-chin-up"]);
+export const hasNeededEquipment = (ex: Exercise, available: string[]): boolean =>
+  !NEEDS_ALL_EQUIPMENT.has(ex.id) || ex.equipment.every(eq => available.includes(eq));
+
+
 
 // --- getFilteredExercises ---
 export const getFilteredExercises = (
@@ -1625,7 +1673,7 @@ export const getFilteredExercises = (
   ]);
 
   let filtered = exercises.filter(ex => {
-    if (PAIN_EXERCISE_IDS.has(ex.id) || !allow(ex)) return false;
+    if (PAIN_EXERCISE_IDS.has(ex.id) || !allow(ex) || !hasNeededEquipment(ex, availableEquipment)) return false;
     const muscles = Array.isArray(ex.muscleGroup) ? ex.muscleGroup : [ex.muscleGroup];
     const matchesMuscle = targetMuscleGroups.includes("full body") || muscles.some(mg => targetMuscleGroups.includes(mg));
     if (!matchesMuscle) return false;
@@ -1659,6 +1707,7 @@ export const getFilteredExercises = (
     );
   }
 
-  return shuffle(filtered).slice(0, 15);
+  // The whole eligible pool: the seeded, weighted selection decides what goes into the session.
+  return filtered;
 };
 

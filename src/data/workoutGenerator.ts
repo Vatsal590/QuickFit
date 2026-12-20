@@ -1,8 +1,14 @@
 import { Exercise, MuscleGroup, Equipment, Workout, TimeFrame, IntensityLevel, BodyPain } from "../types";
-import { getFilteredExercises } from "./exercises";
-import { TrainingAdjustments, adjustExercise, allowsExercise, capIntensity } from "../lib/trainingProfile";
+import { exercises, getFilteredExercises, hasNeededEquipment } from "./exercises";
+import { TrainingAdjustments, adjustExercise, allowsExercise, capIntensity, personalTraining, sessionExperience } from "../lib/trainingProfile";
+import { isBalanceWork, seededRandom, selectExercises } from "../lib/exerciseSelection";
 
-const shuffle = <T>(arr: T[]): T[] => [...arr].sort(() => Math.random() - 0.5);
+export interface GenerateOptions {
+  /** Same seed, same workout. Instant workouts use the user id, the calendar week and the selections. */
+  seed?: string;
+  /** Return every exercise that fits instead of a session (the pool an exercise can be swapped from). */
+  all?: boolean;
+}
 
 export const getExerciseCount = (time: TimeFrame): number => {
   const counts = { 10: 2, 20: 3, 30: 4, 45: 5, 60: 6 };
@@ -25,27 +31,6 @@ const MUSCLE_GROUP_ORDER: MuscleGroup[] = [
   "chest", "back", "legs", "shoulders", "biceps", "triceps", "core", "cardio"
 ];
 
-const isCompoundExercise = (exercise: Exercise): boolean => {
-  const compoundKeywords = [
-    'squat', 'deadlift', 'press', 'row', 'pull-up', 'chin-up', 'dip',
-    'lunge', 'push-up', 'clean', 'snatch', 'thruster', 'burpee'
-  ];
-  
-  const exerciseName = exercise.name.toLowerCase();
-  return compoundKeywords.some(keyword => exerciseName.includes(keyword)) ||
-         Array.isArray(exercise.muscleGroup) && exercise.muscleGroup.length > 1;
-};
-
-// Check if exercise targets a specific muscle group (not compound)
-const targetsSpecificMuscle = (exercise: Exercise, targetMuscle: MuscleGroup): boolean => {
-  return exercise.muscleGroup === targetMuscle;
-};
-
-// Check if exercise uses specific equipment
-const usesEquipment = (exercise: Exercise, equipment: Equipment): boolean => {
-  return exercise.equipment.includes(equipment);
-};
-
 export const generateWorkout = (
   time: TimeFrame,
   intensity: IntensityLevel,
@@ -53,15 +38,27 @@ export const generateWorkout = (
   equipment: Equipment[],
   bodyPains?: BodyPain[],
   customExerciseCount?: number,
-  personal?: TrainingAdjustments
+  personal: TrainingAdjustments = personalTraining(null, { pains: bodyPains }),
+  options: GenerateOptions = {}
 ): WorkoutResult => {
   const maxExercises = customExerciseCount ?? getExerciseCount(time);
   const excludedExercises: ExcludedExerciseInfo[] = [];
-  // Age, gender and saved condition can lower the intensity and leave out exercises
-  if (personal) intensity = capIntensity(intensity, personal.intensityCap);
-  
+  // Hard safety rules first: intensity cap, low-impact mode, under-18 and experience gating, saved condition.
+  intensity = capIntensity(intensity, personal.intensityCap);
+  const experience = sessionExperience(personal, intensity);
+  const allow = (ex: Exercise) => allowsExercise(ex, personal, experience);
+
   // Get filtered exercises based on muscle groups, equipment, and intensity
-  let filtered = getFilteredExercises(muscleGroups, equipment, intensity, personal ? ex => allowsExercise(ex, personal) : undefined);
+  let filtered = getFilteredExercises(muscleGroups, equipment, intensity, allow);
+
+  // From 60, every session gets one balance or mobility exercise, whatever was selected to train.
+  const balanceIds = new Set<string>();
+  if (personal.seniorBalance) {
+    exercises
+      .filter(ex => isBalanceWork(ex) && allow(ex) && hasNeededEquipment(ex, equipment) &&
+        ex.equipment.some(eq => eq === "none" || equipment.includes(eq)) && !filtered.some(f => f.id === ex.id))
+      .forEach(ex => { balanceIds.add(ex.id); filtered.push(ex); });
+  }
 
   // IDs of all pain/mobility/stretching exercises - these should NEVER appear as normal exercises
   const PAIN_EXERCISE_IDS = new Set([
@@ -207,156 +204,45 @@ export const generateWorkout = (
     });
   }
 
-  // Prioritize exercises that use dumbbells, barbell, or cable machine when selected
-  const PRIORITY_EQUIPMENT: Equipment[] = ["dumbbells", "barbell", "cable machine"];
-  const hasPriorityEquipment = equipment.some(eq => PRIORITY_EQUIPMENT.includes(eq));
-  
-  if (hasPriorityEquipment) {
-    const priorityEq = equipment.filter(eq => PRIORITY_EQUIPMENT.includes(eq));
-    // Sort so exercises using priority equipment come first
-    filtered.sort((a, b) => {
-      const aHasPriority = a.equipment.some(eq => priorityEq.includes(eq));
-      const bHasPriority = b.equipment.some(eq => priorityEq.includes(eq));
-      if (aHasPriority && !bHasPriority) return -1;
-      if (!aHasPriority && bHasPriority) return 1;
-      return 0;
-    });
+  // The 60+ balance candidates went through the same stretch and pain filters; they only fill the balance slot.
+  const balancePool = filtered.filter(ex => balanceIds.has(ex.id));
+  filtered = filtered.filter(ex => !balanceIds.has(ex.id));
+  for (let i = excludedExercises.length - 1; i >= 0; i--) {
+    if (exercises.some(ex => balanceIds.has(ex.id) && ex.name === excludedExercises[i].exerciseName)) excludedExercises.splice(i, 1);
   }
 
-  // Select exercises in the preferred muscle group order
   // Only reduce exercise count if we actually have pain exercises to add
-  const exerciseCount = (bodyPains && bodyPains.length > 0) 
-    ? maxExercises - painExercises.length 
-    : maxExercises;
-  const selectedExercises: Exercise[] = [];
-  const usedEquipment = new Set<Equipment>();
-  const coveredMuscles = new Set<MuscleGroup>();
-  
+  const exerciseCount = Math.max(0, maxExercises - painExercises.length);
+
+  // Dumbbells, barbell and cable machine are the main choices when selected
+  const PRIORITY_EQUIPMENT: Equipment[] = ["dumbbells", "barbell", "cable machine"];
+  const priorityEq = equipment.filter(eq => PRIORITY_EQUIPMENT.includes(eq));
+  const boost = (ex: Exercise) => (ex.equipment.some(eq => priorityEq.includes(eq)) ? 1.25 : 1);
+
   // Order muscle groups according to preference
-  const orderedMuscleGroups = muscleGroups.sort((a, b) => {
-    const indexA = MUSCLE_GROUP_ORDER.indexOf(a);
-    const indexB = MUSCLE_GROUP_ORDER.indexOf(b);
-    return indexA - indexB;
-  });
+  const orderedMuscleGroups = [...muscleGroups].sort((a, b) => MUSCLE_GROUP_ORDER.indexOf(a) - MUSCLE_GROUP_ORDER.indexOf(b));
 
-  // PRIORITY: Add pull-up if pull-up bar is selected AND back/biceps/full body is targeted
-  const hasPullUpBar = equipment.includes("pull-up bar");
-  const targetsPullUpMuscles = muscleGroups.some(mg => 
-    mg === "back" || mg === "biceps" || mg === "full body"
-  );
-  
-  if (hasPullUpBar && targetsPullUpMuscles && selectedExercises.length < exerciseCount) {
-    const pullUpExercise = filtered.find(ex => ex.id === "pull-up");
-    if (pullUpExercise) {
-      selectedExercises.push(pullUpExercise);
-      usedEquipment.add("pull-up bar");
-      coveredMuscles.add("back");
-      if (muscleGroups.includes("biceps")) coveredMuscles.add("biceps");
-    }
+  // PRIORITY: a pull-up when the bar is selected AND back/biceps/full body is targeted.
+  // Beginners with a band get the band-assisted version as the first step towards a full pull-up.
+  const fixed: Exercise[] = [];
+  if (equipment.includes("pull-up bar") && muscleGroups.some(mg => mg === "back" || mg === "biceps" || mg === "full body")) {
+    const pullUp = filtered.find(ex => ex.id === "pull-up");
+    const assisted = experience === "beginner" ? filtered.find(ex => ex.id === pullUp?.assistedAlternative) : undefined;
+    if (assisted ?? pullUp) fixed.push((assisted ?? pullUp)!);
   }
 
-  // FIRST PASS: Ensure each selected muscle group gets ONE exercise with selected equipment
-  for (const muscleGroup of orderedMuscleGroups) {
-    if (selectedExercises.length >= exerciseCount) break;
-    if (coveredMuscles.has(muscleGroup)) continue;
-    
-    // Find exercises that target this specific muscle group
-    const muscleExercises = filtered.filter(ex => {
-      const targetsMuscle = ex.muscleGroup === muscleGroup || 
-                           (Array.isArray(ex.muscleGroup) && ex.muscleGroup.includes(muscleGroup));
-      return targetsMuscle && !selectedExercises.includes(ex);
-    });
-    
-    if (muscleExercises.length === 0) continue;
-    
-    // Prioritize: compound exercises with priority equipment first, then other compounds, then isolations
-    const compounds = muscleExercises.filter(ex => isCompoundExercise(ex));
-    const isolations = muscleExercises.filter(ex => !isCompoundExercise(ex));
-    
-    // Within compounds and isolations, prioritize those using selected priority equipment
-    if (hasPriorityEquipment) {
-      const priorityEq = equipment.filter(eq => PRIORITY_EQUIPMENT.includes(eq));
-      const sortByPriority = (a: Exercise, b: Exercise) => {
-        const aP = a.equipment.some(eq => priorityEq.includes(eq));
-        const bP = b.equipment.some(eq => priorityEq.includes(eq));
-        if (aP && !bP) return -1;
-        if (!aP && bP) return 1;
-        return 0;
-      };
-      compounds.sort(sortByPriority);
-      isolations.sort(sortByPriority);
-    }
-    const prioritizedExercises = [...compounds, ...isolations];
-    
-    let selectedExercise: Exercise | null = null;
-    
-    // Try to find an exercise with unused equipment for variety
-    for (const eq of equipment) {
-      if (!usedEquipment.has(eq)) {
-        const exercisesWithEquipment = prioritizedExercises.filter(ex => usesEquipment(ex, eq));
-        if (exercisesWithEquipment.length > 0) {
-          selectedExercise = shuffle(exercisesWithEquipment)[0];
-          usedEquipment.add(eq);
-          break;
-        }
-      }
-    }
-    
-    // If no unused equipment found, pick any exercise for this muscle
-    if (!selectedExercise) {
-      selectedExercise = shuffle(prioritizedExercises)[0];
-      selectedExercise.equipment.forEach(eq => usedEquipment.add(eq));
-    }
-    
-    selectedExercises.push(selectedExercise);
-    coveredMuscles.add(muscleGroup);
-  }
-  
-  // SECOND PASS: Fill remaining slots with additional exercises for covered muscles
-  if (selectedExercises.length < exerciseCount) {
-    for (const muscleGroup of orderedMuscleGroups) {
-      if (selectedExercises.length >= exerciseCount) break;
-      
-      const additionalExercises = filtered.filter(ex => {
-        const targetsMuscle = ex.muscleGroup === muscleGroup || 
-                             (Array.isArray(ex.muscleGroup) && ex.muscleGroup.includes(muscleGroup));
-        return targetsMuscle && !selectedExercises.includes(ex);
+  // Weighted, seeded choice: one push, pull, lower-body and core exercise in a full-body session,
+  // otherwise one exercise per selected muscle group first; never more than two of one movement pattern.
+  const balanced = muscleGroups.includes("full body");
+  const selectedExercises = options.all
+    ? filtered
+    : selectExercises(filtered, exerciseCount, personal, seededRandom(options.seed ?? String(Math.random())), {
+        balanced, groups: balanced ? [] : orderedMuscleGroups, fixed, balancePool, boost,
       });
-      
-      if (additionalExercises.length === 0) continue;
-      
-      let selectedExercise: Exercise | null = null;
-      
-      // Try to use different equipment
-      for (const eq of equipment) {
-        if (!usedEquipment.has(eq)) {
-          const exercisesWithEquipment = additionalExercises.filter(ex => usesEquipment(ex, eq));
-          if (exercisesWithEquipment.length > 0) {
-            selectedExercise = shuffle(exercisesWithEquipment)[0];
-            usedEquipment.add(eq);
-            break;
-          }
-        }
-      }
-      
-      if (!selectedExercise) {
-        selectedExercise = shuffle(additionalExercises)[0];
-      }
-      
-      selectedExercises.push(selectedExercise);
-    }
-  }
-  
-  // THIRD PASS: If still need more, add any remaining exercises
-  if (selectedExercises.length < exerciseCount) {
-    const remainingExercises = filtered.filter(ex => !selectedExercises.includes(ex));
-    const remaining = exerciseCount - selectedExercises.length;
-    selectedExercises.push(...shuffle(remainingExercises).slice(0, remaining));
-  }
-  
+
   // Build final exercise list - add pain exercises at the end
   const finalExercises = [
-    ...(personal ? selectedExercises.map(ex => adjustExercise(ex, personal, intensity)) : selectedExercises),
+    ...selectedExercises.map(ex => adjustExercise(ex, personal, intensity)),
     ...painExercises
   ];
 
@@ -394,7 +280,7 @@ export const generateWorkout = (
       description: "Hold your arms out to the sides and draw slow circles, forwards then backwards."
     }
   ];
-  const warmupExercises: Exercise[] = personal?.avoidHighImpact ? lowImpactWarmup : [
+  const warmupExercises: Exercise[] = personal.avoidHighImpact ? lowImpactWarmup : [
     {
       id: "warmup-jumping-jacks",
       name: "Jumping Jacks",

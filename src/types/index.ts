@@ -50,7 +50,20 @@ export type Exercise = {
   isCustomEquipment?: boolean; // AI-generated exercise for custom equipment
   howToPerform?: string; // Detailed instructions for custom exercises
   impact?: 'low' | 'high'; // Joint impact; when missing it is derived from the name
+  restCategory?: RestCategory;
+  emphasis?: Emphasis[];
+  technical?: boolean;
+  ageBands?: AgeBandTag[]; // the age bands this exercise is a good fit for
+  pattern?: string; // movement pattern; at most two per session
+  minExperience?: 'intermediate'; // not offered to beginners
+  assistedAlternative?: string; // id of an assisted or band version
 };
+
+export type RestCategory = 'heavy_compound' | 'power' | 'accessory' | 'cardio_conditioning' | 'mobility_balance';
+export type Emphasis =
+  | 'upper_push' | 'upper_pull' | 'lower_quad' | 'lower_posterior' | 'glutes'
+  | 'core' | 'power' | 'balance' | 'mobility' | 'conditioning';
+export type AgeBandTag = 'teen' | 'young_adult' | 'adult' | 'midlife' | 'senior';
 
 export type WorkoutHistoryItem = {
   id: string;
@@ -74,6 +87,7 @@ export type WorkoutFormData = {
   intensity: IntensityLevel;
   bodyPains?: BodyPain[];
   customEquipment?: string;
+  lowImpact?: boolean; // set only when the user moved the low-impact switch themselves
 };
 
 export type WorkoutPlan = {

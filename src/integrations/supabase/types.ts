@@ -130,13 +130,17 @@ export type Database = {
           created_at: string
           diet_preferences: string[] | null
           dinner_cook_time: string | null
+          exercise_focus: string
+          experience_level: string | null
           fitness_goal: string
+          focus_priorities: string[]
           food_allergies: string[] | null
           gender: string | null
           goal_weight: number | null
           health_condition: string | null
           height: number
           id: string
+          low_impact_mode: boolean | null
           lunch_cook_time: string | null
           taste_preferences: string[] | null
           updated_at: string
@@ -154,13 +158,17 @@ export type Database = {
           created_at?: string
           diet_preferences?: string[] | null
           dinner_cook_time?: string | null
+          exercise_focus?: string
+          experience_level?: string | null
           fitness_goal: string
+          focus_priorities?: string[]
           food_allergies?: string[] | null
           gender?: string | null
           goal_weight?: number | null
           health_condition?: string | null
           height: number
           id?: string
+          low_impact_mode?: boolean | null
           lunch_cook_time?: string | null
           taste_preferences?: string[] | null
           updated_at?: string
@@ -177,13 +185,17 @@ export type Database = {
           created_at?: string
           diet_preferences?: string[] | null
           dinner_cook_time?: string | null
+          exercise_focus?: string
+          experience_level?: string | null
           fitness_goal?: string
+          focus_priorities?: string[]
           food_allergies?: string[] | null
           gender?: string | null
           goal_weight?: number | null
           health_condition?: string | null
           height?: number
           id?: string
+          low_impact_mode?: boolean | null
           lunch_cook_time?: string | null
           taste_preferences?: string[] | null
           updated_at?: string

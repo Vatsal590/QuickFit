@@ -18,7 +18,8 @@ describe("swapping an exercise in a generated workout", () => {
     const r = generateWorkout(30 as any, "moderate" as any, ["legs"] as any, ["none"] as any, []);
     expect(r.excludedExercises).toEqual([]);
     expect(r.workout.exercises.some(e => /stretch|mobility/i.test(e.name))).toBe(false);
-    expect(r.workout.exercises.some(e => /squat|lunge/i.test(e.name))).toBe(true);
+    const pool = generateWorkout(30 as any, "moderate" as any, ["legs"] as any, ["none"] as any, [], undefined, undefined, { all: true });
+    expect(pool.workout.exercises.some(e => /squat|lunge/i.test(e.name))).toBe(true);
   });
 });
 

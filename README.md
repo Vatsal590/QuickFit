@@ -92,3 +92,25 @@ With user consent, QuickFit can remember useful context to make future recommend
 For example, if a user reports knee pain during a workout, QuickFit can use that context when adapting later recommendations. The goal is not to diagnose an injury, but to help the user choose a more suitable alternative and avoid repeating unsuitable movements.
 
 Memory is consent-based. Without consent, QuickFit does not persist extra memory snapshots. Saved workouts, plans, meals, and profile information remain available to the coach as part of the normal app experience.
+
+## Workout rules
+
+Instant workouts and 30-day plans are built on the device by fixed rules (`src/lib/trainingProfile.ts`, `src/lib/exerciseSelection.ts`, tags in `src/data/exerciseMeta.ts`). No AI picks exercises. The feature is shown to users as "Personalised for you" and never uses gender-based wording.
+
+| Area | Rule |
+| --- | --- |
+| Under 18 | No Olympic lifts (hang clean, snatch, clean and press), at least 10 reps per set, plan stops at Intermediate |
+| Low-impact mode | Removes every high-impact exercise. Default on with joint pain, a saved condition or age 70+; suggested but off at 60–69; off otherwise |
+| Experience | Barbell Hang Clean and Plyometric Push-up only for Intermediate and Advanced. Until a level is chosen, a Light workout or plan week 1 counts as Beginner |
+| Progression | 60+ stops at Intermediate and Moderate intensity; 45–59 reaches Advanced in week 4 instead of week 3 |
+| Rest (seconds) | Heavy compound 120–180, power 90–150, accessory 45–75, cardio 20–45, mobility and balance 20–30 |
+| Rest modifiers | Accessory and cardio only: 18–29 x0.95, 45–59 x1.10, 60+ x1.25, female x0.95. Never under 60% of the base or 20 s |
+| Volume | 60+: one set fewer (minimum 2). 18–29: one bonus set and one extra plan exercise once past Beginner |
+| Weights | score = age x gender x goal, capped at x2.0; exercises outside their age band x0.5 |
+| Age weights | Teen: power 1.4, conditioning 1.3, bodyweight 1.3, heavy barbell 0.7. 18–29: power 1.3, conditioning 1.2, pull 1.1. 30–44: core 1.1. 45–59: balance 1.3, mobility 1.3, core 1.2, glutes 1.1, high impact 0.7. 60+: balance 1.6, mobility 1.5, posterior 1.3, core 1.3, power 0.6 |
+| Gender weights | Female: glutes 1.25, posterior 1.15, core 1.1, pull 1.1. Male: push 1.15, pull 1.1. Other: 1.0. Auto mode only |
+| Goal weights | Fat loss: conditioning 1.2. Athlete: power 1.2, conditioning 1.1. Muscle gain: 1.0 |
+| Exercise focus | Auto uses all weights; Balanced ignores gender weights; Custom gives the chosen areas x2.0 and nothing else above x1.0. Safety rules apply in every mode |
+| Session shape | Full-body sessions with 4+ exercises get a push, a pull, a lower-body and a core exercise; at most two exercises per movement pattern; 60+ sessions with 3+ exercises get one balance or mobility exercise |
+| Seed | Plans: user + plan week + day focus. Instant workouts: user + calendar week + selections (asking again moves to the next variation) |
+

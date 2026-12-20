@@ -1,4 +1,5 @@
 # Roadmap – Basira memory features
+- [x] Rule-based workout refactor: exercise tags, hard safety rules, weighted seeded selection, category rest, low-impact mode, Exercise focus and experience level in the profile; 75 tests pass (signed-in screens untested)
 - [x] Rename the coach to Gymothy with a funny, encouraging voice, closable one-liner pop-ups, direct alternatives plus see-a-professional note for injuries; target calories removed from the diet day summary
 - [x] Age, gender (Male/Female/Other) and personal condition in the fitness profile, applied to instant workouts, 30-day plans and diet plans; 40 exercises added; 36 rule tests pass (signed-in screens not checkable here, see below)
 - [x] Redesign Coach Q as a context-aware companion; 22 rule tests passed, real public question and mobile/localized layouts verified (signed-in flow still blocked below)

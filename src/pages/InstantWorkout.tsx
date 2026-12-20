@@ -14,7 +14,9 @@ import { rememberFact } from '@/lib/memory';
 import { swapOptions, clampEdit, EDIT_LIMITS, type EditableField } from '@/lib/workoutEdit';
 import type { TrainingAdjustments } from '@/lib/trainingProfile';
 import { useFitnessProfile } from '@/hooks/useFitnessProfile';
-import { personalTraining, personalNotes, allowsExercise, adjustExercise, capIntensity } from '@/lib/trainingProfile';
+import { personalTraining, personalNotes, allowsExercise, adjustExercise, capIntensity, sessionExperience } from '@/lib/trainingProfile';
+import { seededRandom, weekKey } from '@/lib/exerciseSelection';
+import { useAuth } from '@/contexts/AuthContext';
 
 const InstantWorkout = () => {
   const { toast } = useToast();
@@ -27,8 +29,10 @@ const InstantWorkout = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [adaptationReason, setAdaptationReason] = useState<string | null>(null);
   const { addWorkoutToHistory, markWorkoutCompleted } = useWorkoutHistory();
-  const { profile } = useFitnessProfile();
-  const generation = useRef<{ form: WorkoutFormData; personal: TrainingAdjustments; swappedOut: string[] } | null>(null);
+  const { profile, updateProfile } = useFitnessProfile();
+  const { user } = useAuth();
+  const generation = useRef<{ form: WorkoutFormData; personal: TrainingAdjustments; swappedOut: string[]; seed: string; swaps: number } | null>(null);
+  const repeats = useRef(new Map<string, number>());
 
   const fetchCustomExercises = async (
     customEquipment: string,
@@ -68,10 +72,20 @@ const InstantWorkout = () => {
       // Built on the device from the current selections and the saved profile only: instant, and
       // pain from an earlier session never comes back unless it is selected again.
       // Age, gender and the condition saved in the fitness profile
-      const personal = personalTraining(profile);
+      const personal = personalTraining(profile, { pains: formData.bodyPains, lowImpact: formData.lowImpact });
       formData = { ...formData, intensity: capIntensity(formData.intensity, personal.intensityCap) };
       setAdaptationReason(personalNotes(personal, t).filter(Boolean).join(' ') || null);
-      generation.current = { form: formData, personal, swappedOut: [] };
+      // Same user, same week and same selections give the same workout; asking again moves on to the next one.
+      const base = [user?.id ?? 'guest', weekKey(), formData.time, formData.intensity, [...formData.muscleGroups].sort().join(','),
+        [...formData.equipment].sort().join(','), [...(formData.bodyPains ?? [])].sort().join(','), personal.avoidHighImpact].join(':');
+      const repeat = repeats.current.get(base) ?? 0;
+      repeats.current.set(base, repeat + 1);
+      const seed = `${base}:${repeat}`;
+      generation.current = { form: formData, personal, swappedOut: [], seed, swaps: 0 };
+      // A low-impact choice made here is kept in the profile
+      if (profile && typeof selectedPreferences.lowImpact === 'boolean' && profile.low_impact_mode !== selectedPreferences.lowImpact) {
+        updateProfile({ low_impact_mode: selectedPreferences.lowImpact }).catch(error => console.error('Could not save low-impact mode:', error));
+      }
       if (selectedPreferences.bodyPains && selectedPreferences.bodyPains.length > 0) {
         rememberFact('pain', `Reported ${selectedPreferences.bodyPains.join(', ')} before a workout`);
       }
@@ -104,7 +118,8 @@ const InstantWorkout = () => {
         formData.equipment,
         formData.bodyPains,
         baseExerciseCount,
-        personal
+        personal,
+        { seed }
       );
       
       // Filter out AI exercises that duplicate base workout exercises
@@ -112,7 +127,7 @@ const InstantWorkout = () => {
         result.workout.exercises.map(ex => ex.name.toLowerCase())
       );
       const uniqueCustomExercises = customExercises
-        .filter(ex => !baseExerciseNames.has(ex.name.toLowerCase()) && allowsExercise(ex, personal))
+        .filter(ex => !baseExerciseNames.has(ex.name.toLowerCase()) && allowsExercise(ex, personal, sessionExperience(personal, formData.intensity)))
         .map(ex => adjustExercise(ex, personal, formData.intensity));
       
       // Combine base exercises with unique AI exercises
@@ -160,14 +175,14 @@ const InstantWorkout = () => {
     const target = currentWorkout?.exercises[index];
     if (!g || !currentWorkout || !target) return;
     // Same rules as the generated workout: equipment, selected pain, age, gender and condition.
-    const pool = generateWorkout(g.form.time, g.form.intensity, g.form.muscleGroups, g.form.equipment, g.form.bodyPains, 200, g.personal).workout.exercises;
+    const pool = generateWorkout(g.form.time, g.form.intensity, g.form.muscleGroups, g.form.equipment, g.form.bodyPains, 200, g.personal, { all: true }).workout.exercises;
     let options = swapOptions(target, currentWorkout.exercises, pool, g.swappedOut);
     if (!options.length && g.swappedOut.length) { g.swappedOut = []; options = swapOptions(target, currentWorkout.exercises, pool); }
     if (!options.length) {
       toast({ title: t('No other exercise fits your selections') });
       return;
     }
-    const next = options[Math.floor(Math.random() * options.length)];
+    const next = options[Math.floor(seededRandom(`${g.seed}:swap${g.swaps++}`)() * options.length)];
     g.swappedOut.push(target.name);
     setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.map((ex, i) => (i === index ? next : ex)) });
   };
@@ -215,7 +230,8 @@ const InstantWorkout = () => {
               onEditExercise={handleEditExercise}
             />
           ) : (
-            <WorkoutForm 
+            <WorkoutForm
+              profile={profile}
               onSubmit={handleCreateWorkout}
               initial={workoutPreferences}
             />

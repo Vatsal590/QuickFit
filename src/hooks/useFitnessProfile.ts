@@ -29,6 +29,10 @@ export interface FitnessProfile {
   gender?: Gender | null;
   health_condition?: string | null;
   condition_guidance?: unknown;
+  low_impact_mode?: boolean | null;
+  exercise_focus?: string;
+  focus_priorities?: string[];
+  experience_level?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -48,6 +52,10 @@ export interface CreateFitnessProfileData {
   gender?: Gender | null;
   health_condition?: string | null;
   condition_guidance?: unknown;
+  low_impact_mode?: boolean | null;
+  exercise_focus?: string;
+  focus_priorities?: string[];
+  experience_level?: string | null;
 }
 
 export const useFitnessProfile = () => {

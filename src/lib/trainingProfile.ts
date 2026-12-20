@@ -1,6 +1,6 @@
 // Age, gender and personal-condition adjustments shared by instant workouts, 30-day plans and diet plans.
 // Pure rules only: the AI never picks exercises here, it only supplies the bounded ConditionGuidance object.
-import type { Exercise, IntensityLevel } from '../types';
+import type { AgeBandTag, Emphasis, Exercise, IntensityLevel, RestCategory } from '../types';
 
 export type Gender = 'male' | 'female' | 'other';
 export type PlanPhase = 'beginner' | 'intermediate' | 'advanced';
@@ -25,18 +25,38 @@ export interface ProfileLike {
   gender?: string | null;
   health_condition?: string | null;
   condition_guidance?: unknown;
+  low_impact_mode?: boolean | null; // null: follow the default for this person
+  exercise_focus?: string | null;
+  focus_priorities?: string[] | null;
+  experience_level?: string | null;
+  fitness_goal?: string | null;
 }
 
+export type ExerciseFocus = 'auto' | 'balanced' | 'custom';
+export const EMPHASES: Emphasis[] = ['upper_push', 'upper_pull', 'lower_quad', 'lower_posterior', 'glutes', 'core', 'power', 'balance', 'mobility', 'conditioning'];
+export const normalizeFocus = (f: unknown): ExerciseFocus => (f === 'balanced' || f === 'custom' ? f : 'auto');
+export const normalizeExperience = (e: unknown): PlanPhase | null =>
+  e === 'beginner' || e === 'intermediate' || e === 'advanced' ? e : null;
+
 export interface TrainingAdjustments {
+  band: AgeBand | null;
+  gender: Gender | null;
+  goal: string | null;
+  focus: ExerciseFocus;
+  priorities: Emphasis[]; // used only when focus is 'custom'
+  experience: PlanPhase | null; // null: not chosen yet, so the session's own level decides
   intensityCap: IntensityLevel;
-  avoidHighImpact: boolean;
+  avoidHighImpact: boolean; // low-impact mode
+  lowImpactSuggested: boolean;
+  noOlympicLifts: boolean;
+  seniorBalance: boolean; // one balance or mobility exercise per session
   avoidIds: string[];
   setsDelta: number;
-  intenseBonusSet: boolean;
+  bonusSet: boolean; // only past the beginner stage
+  extraPlanExercise: boolean; // only past the beginner stage
   volumeMultiplier: number;
-  restMultiplier: number;
+  conditionRest: number; // 1–2, from the saved condition only
   minReps: number;
-  extraPlanExercise: boolean;
   maxPlanPhase: PlanPhase;
   advancedFromWeek: number;
   reasons: string[]; // fixed English sentences, shown through t()
@@ -57,9 +77,9 @@ export const validAge = (age: unknown): age is number =>
 export const normalizeGender = (g: unknown): Gender | null =>
   g === 'male' || g === 'female' || g === 'other' ? g : null;
 
-export type AgeBand = 'teen' | 'young' | 'adult' | 'midlife' | 'senior';
+export type AgeBand = AgeBandTag;
 export const ageBand = (age: number): AgeBand =>
-  age < 18 ? 'teen' : age < 30 ? 'young' : age < 45 ? 'adult' : age < 60 ? 'midlife' : 'senior';
+  age < 18 ? 'teen' : age < 30 ? 'young_adult' : age < 45 ? 'adult' : age < 60 ? 'midlife' : 'senior';
 
 const CAUTIOUS: Omit<ConditionGuidance, 'source'> = {
   summary: '',
@@ -108,80 +128,141 @@ export const activeCondition = (profile?: ProfileLike | null): ConditionGuidance
 };
 
 export const REASONS = {
-  teen: 'Ages 13–17: moderate loads, at least 10 reps per set and technique first.',
-  young: 'Ages 18–29: shorter rests and extra volume to match faster recovery.',
-  midlife: 'Ages 45–59: slightly longer rests and a steadier build-up.',
-  senior: 'Ages 60+: low-impact exercises, moderate intensity and longer rests.',
-  female: 'Slightly shorter rests: women typically recover faster between sets.',
+  teen: 'Ages 13–17: at least 10 reps per set, technique first and no Olympic lifts.',
+  young: 'Ages 18–29: one extra set and one extra exercise once you are past the beginner stage.',
+  midlife: 'Ages 45–59: more balance, mobility and core work, a little more rest on lighter exercises and a steadier build-up.',
+  senior: 'Ages 60+: moderate intensity, one set fewer, balance or mobility work in every session and more rest on lighter exercises.',
+  lowImpact: 'Low-impact mode is on: no jumps, sprints or other high-impact moves.',
+  lowImpactSuggested: 'Low-impact mode is recommended for you. Turn it on to leave out jumps and other high-impact moves.',
   pending: 'Your condition could not be analysed yet, so sessions stay moderate and low-impact. Save your profile again to retry.',
   professional: 'This is general fitness guidance, not medical advice. Check with a health professional before training with this condition.',
 } as const;
 
-export const personalTraining = (profile?: ProfileLike | null): TrainingAdjustments => {
+/**
+ * Low-impact mode default: on with joint pain, a saved condition or from age 70;
+ * suggested but off for ages 60–69; off otherwise.
+ */
+export const lowImpactDefault = (profile?: ProfileLike | null, pains: readonly string[] = []): { on: boolean; suggested: boolean } => {
+  const age = profile?.age;
+  const on = pains.length > 0 || !!(profile?.health_condition ?? '').trim() || (validAge(age) && age >= 70);
+  return { on, suggested: !on && validAge(age) && age >= 60 };
+};
+
+/**
+ * Whether low-impact mode applies: the switch moved for this session wins, then pain selected right now
+ * (it is newer than the saved choice), then the choice saved in the profile, then the default.
+ */
+export const lowImpactOn = (profile?: ProfileLike | null, pains: readonly string[] = [], choice?: boolean | null): boolean =>
+  typeof choice === 'boolean' ? choice
+    : pains.length > 0 ? true
+    : typeof profile?.low_impact_mode === 'boolean' ? profile.low_impact_mode
+    : lowImpactDefault(profile, pains).on;
+
+export interface SessionChoices { pains?: readonly string[]; lowImpact?: boolean | null }
+
+export const personalTraining = (profile?: ProfileLike | null, session: SessionChoices = {}): TrainingAdjustments => {
+  const pains = session.pains ?? [];
+  const focus = normalizeFocus(profile?.exercise_focus);
   const adj: TrainingAdjustments = {
-    intensityCap: 'intense', avoidHighImpact: false, avoidIds: [], setsDelta: 0, intenseBonusSet: false,
-    volumeMultiplier: 1, restMultiplier: 1, minReps: 0, extraPlanExercise: false,
+    band: null, gender: normalizeGender(profile?.gender), goal: profile?.fitness_goal ?? null,
+    focus, priorities: focus === 'custom' ? EMPHASES.filter(e => (profile?.focus_priorities ?? []).includes(e)) : [],
+    experience: normalizeExperience(profile?.experience_level),
+    intensityCap: 'intense', avoidHighImpact: lowImpactOn(profile, pains, session.lowImpact), lowImpactSuggested: false,
+    noOlympicLifts: false, seniorBalance: false, avoidIds: [], setsDelta: 0, bonusSet: false, extraPlanExercise: false,
+    volumeMultiplier: 1, conditionRest: 1, minReps: 0,
     maxPlanPhase: 'advanced', advancedFromWeek: 3, reasons: [], conditionSummary: null,
   };
   const age = profile?.age;
   if (validAge(age)) {
-    const band = ageBand(age);
+    const band = adj.band = ageBand(age);
     if (band === 'teen') {
-      adj.minReps = 10; adj.maxPlanPhase = 'intermediate'; adj.reasons.push(REASONS.teen);
-    } else if (band === 'young') {
-      adj.restMultiplier *= 0.85; adj.intenseBonusSet = true; adj.extraPlanExercise = true; adj.reasons.push(REASONS.young);
+      adj.minReps = 10; adj.noOlympicLifts = true; adj.maxPlanPhase = 'intermediate'; adj.reasons.push(REASONS.teen);
+    } else if (band === 'young_adult') {
+      adj.bonusSet = true; adj.extraPlanExercise = true; adj.reasons.push(REASONS.young);
     } else if (band === 'midlife') {
-      adj.restMultiplier *= 1.2; adj.advancedFromWeek = 4; adj.reasons.push(REASONS.midlife);
+      adj.advancedFromWeek = 4; adj.reasons.push(REASONS.midlife);
     } else if (band === 'senior') {
-      adj.intensityCap = 'moderate'; adj.avoidHighImpact = true; adj.setsDelta = -1; adj.restMultiplier *= 1.5;
+      adj.intensityCap = 'moderate'; adj.setsDelta = -1; adj.seniorBalance = true;
       adj.maxPlanPhase = 'intermediate'; adj.reasons.push(REASONS.senior);
     }
   }
-  if (normalizeGender(profile?.gender) === 'female') {
-    adj.restMultiplier *= 0.9; adj.reasons.push(REASONS.female);
-  }
+  if (adj.avoidHighImpact) adj.reasons.push(REASONS.lowImpact);
+  else if (lowImpactDefault(profile, pains).suggested) { adj.lowImpactSuggested = true; adj.reasons.push(REASONS.lowImpactSuggested); }
   const condition = activeCondition(profile);
   if (condition) {
     adj.intensityCap = capIntensity(adj.intensityCap, condition.intensityCap);
-    adj.avoidHighImpact = adj.avoidHighImpact || condition.avoidHighImpact;
     adj.avoidIds = condition.avoidExerciseIds;
     adj.volumeMultiplier = condition.volumeMultiplier;
-    // A condition never shortens rest: it starts from at least the normal rest time.
-    adj.restMultiplier = Math.max(adj.restMultiplier, 1) * condition.restMultiplier;
+    adj.conditionRest = clamp(condition.restMultiplier, 1, 2);
     if (condition.intensityCap !== 'intense') {
-      adj.intenseBonusSet = false; adj.extraPlanExercise = false;
+      adj.bonusSet = false; adj.extraPlanExercise = false;
       adj.maxPlanPhase = condition.intensityCap === 'light' ? 'beginner' : 'intermediate';
     }
     if (condition.pending) adj.reasons.push(REASONS.pending);
     else if (condition.summary) adj.conditionSummary = condition.summary;
     if (condition.seeProfessional) adj.reasons.push(REASONS.professional);
   }
-  adj.restMultiplier = clamp(adj.restMultiplier, 0.75, 2.5);
   return adj;
 };
 
 export const capIntensity = (intensity: IntensityLevel, cap: IntensityLevel): IntensityLevel =>
   INTENSITY.indexOf(intensity) > INTENSITY.indexOf(cap) ? cap : intensity;
 
-const HIGH_IMPACT = /jump|burpee|bound|high knees|jack|skater|sprint|tuck|plyo|agility|man maker|snatch|hang clean/i;
+/** The experience level a session is built for: the profile setting, or the session's own level until one is chosen. */
+export const sessionExperience = (adj: TrainingAdjustments, level: IntensityLevel | PlanPhase): PlanPhase =>
+  adj.experience ?? PHASES[Math.max(INTENSITY.indexOf(level as IntensityLevel), PHASES.indexOf(level as PlanPhase), 0)];
+
+const HIGH_IMPACT = /jump|burpee|bound|high knees|jack|skater|sprint|tuck|plyo|agility|man maker|snatch|clean/i;
 export const isHighImpact = (ex: Pick<Exercise, 'name' | 'impact'>): boolean =>
   ex.impact ? ex.impact === 'high' : HIGH_IMPACT.test(ex.name);
 
-export const allowsExercise = (ex: Pick<Exercise, 'id' | 'name' | 'impact'>, adj: TrainingAdjustments): boolean =>
-  !(adj.avoidHighImpact && isHighImpact(ex)) && !adj.avoidIds.includes(ex.id);
+const OLYMPIC = /snatch|hang clean|power clean|clean and jerk|clean & jerk/i;
+export const isOlympicLift = (ex: Pick<Exercise, 'name' | 'pattern'>): boolean =>
+  ex.pattern ? ex.pattern === 'olympic' : OLYMPIC.test(ex.name);
+
+type Gated = Pick<Exercise, 'id' | 'name' | 'impact' | 'pattern' | 'minExperience'>;
+/** Hard safety rules. No weight, focus mode or goal can bring an exercise back that this rejects. */
+export const allowsExercise = (ex: Gated, adj: TrainingAdjustments, experience: PlanPhase = adj.experience ?? 'beginner'): boolean =>
+  !(adj.avoidHighImpact && isHighImpact(ex)) &&
+  !(adj.noOlympicLifts && isOlympicLift(ex)) &&
+  !(ex.minExperience === 'intermediate' && experience === 'beginner') &&
+  !adj.avoidIds.includes(ex.id);
+
+/** Base rest in seconds per category at light, moderate and intense effort (beginner, intermediate, advanced in a plan). */
+export const REST_SECONDS: Record<RestCategory, [number, number, number]> = {
+  heavy_compound: [120, 150, 180],
+  power: [90, 120, 150],
+  accessory: [45, 60, 75],
+  cardio_conditioning: [45, 30, 20],
+  mobility_balance: [30, 25, 20],
+};
+export const AGE_REST: Record<AgeBand, number> = { teen: 1, young_adult: 0.95, adult: 1, midlife: 1.1, senior: 1.25 };
+export const FEMALE_REST = 0.95;
+const ADJUSTABLE_REST: RestCategory[] = ['accessory', 'cardio_conditioning'];
+
+export const restCategoryOf = (ex: Pick<Exercise, 'restCategory'>): RestCategory => ex.restCategory ?? 'accessory';
+
+/** Rest for one exercise. Age and gender only move accessory and cardio rest; heavy, power and mobility keep the base. */
+export const restFor = (category: RestCategory, level: IntensityLevel | PlanPhase, adj: TrainingAdjustments): number => {
+  const base = REST_SECONDS[category][Math.max(INTENSITY.indexOf(level as IntensityLevel), PHASES.indexOf(level as PlanPhase), 0)];
+  const personal = ADJUSTABLE_REST.includes(category)
+    ? (adj.band ? AGE_REST[adj.band] : 1) * (adj.gender === 'female' ? FEMALE_REST : 1)
+    : 1;
+  const seconds = Math.round((base * personal * adj.conditionRest) / 5) * 5;
+  return Math.min(300, Math.max(seconds, Math.ceil(base * 0.6), 20));
+};
 
 const adjustSets = (sets: number, bonus: number, adj: TrainingAdjustments) =>
   clamp(Math.round((sets + adj.setsDelta + bonus) * adj.volumeMultiplier), Math.min(sets, 2), 6);
-const adjustRest = (seconds: number, adj: TrainingAdjustments) => Math.round((seconds * adj.restMultiplier) / 5) * 5;
 
 /** Instant-workout exercise with personal sets, reps and rest. */
-export const adjustExercise = <T extends Pick<Exercise, 'sets' | 'reps' | 'restTime'>>(
+export const adjustExercise = <T extends Pick<Exercise, 'sets' | 'reps' | 'restTime' | 'restCategory'>>(
   ex: T, adj: TrainingAdjustments, intensity: IntensityLevel,
 ): T => ({
   ...ex,
-  sets: adjustSets(ex.sets, adj.intenseBonusSet && intensity === 'intense' ? 1 : 0, adj),
+  sets: adjustSets(ex.sets, adj.bonusSet && sessionExperience(adj, intensity) !== 'beginner' ? 1 : 0, adj),
   reps: Math.max(ex.reps, adj.minReps),
-  restTime: adjustRest(ex.restTime, adj),
+  restTime: restFor(restCategoryOf(ex), intensity, adj),
 });
 
 export const planPhase = (week: number, adj: TrainingAdjustments): PlanPhase => {
@@ -189,13 +270,15 @@ export const planPhase = (week: number, adj: TrainingAdjustments): PlanPhase => 
   return PHASES.indexOf(base) > PHASES.indexOf(adj.maxPlanPhase) ? adj.maxPlanPhase : base;
 };
 
-/** 30-day plan volume ("45s" rest strings) with personal sets and rest. */
-export const adjustPlanVolume = (v: { sets: number; reps: string; rest: string }, adj: TrainingAdjustments) => ({
-  sets: adjustSets(v.sets, 0, adj),
+/** 30-day plan volume for one exercise: personal sets, and rest from the exercise's own category. */
+export const adjustPlanVolume = (
+  v: { sets: number; reps: string }, ex: Pick<Exercise, 'restCategory'>, phase: PlanPhase, adj: TrainingAdjustments,
+) => ({
+  sets: adjustSets(v.sets, adj.bonusSet && sessionExperience(adj, phase) !== 'beginner' ? 1 : 0, adj),
   reps: v.reps,
-  rest: `${adjustRest(parseInt(v.rest, 10) || 45, adj)}s`,
+  rest: `${restFor(restCategoryOf(ex), phase, adj)}s`,
 });
 
-/** Everything the user should read about why a plan looks the way it does. */
+/** Everything the user should read about why a plan looks the way it does. Never mentions gender. */
 export const personalNotes = (adj: TrainingAdjustments, t: (s: string) => string = s => s): string[] =>
   [...(adj.conditionSummary ? [adj.conditionSummary] : []), ...adj.reasons.map(t)];

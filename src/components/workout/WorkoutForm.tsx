@@ -8,15 +8,20 @@ import { Input } from '@/components/ui/input';
 import { Clock, Dumbbell, Activity, Heart, AlertTriangle, Plus } from 'lucide-react';
 import { MuscleGroup, Equipment, IntensityLevel, TimeFrame, WorkoutFormData, BodyPain } from '@/types';
 import { useTranslation } from '@/contexts/TranslationContext';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { lowImpactDefault, lowImpactOn, type ProfileLike } from '@/lib/trainingProfile';
 
 interface WorkoutFormProps {
   onSubmit: (formData: WorkoutFormData) => void;
   previousWorkouts?: string[];
   /** Selections to start from, so going back from a workout keeps them. */
   initial?: WorkoutFormData | null;
+  /** The saved fitness profile, for the low-impact default. */
+  profile?: ProfileLike | null;
 }
 
-const WorkoutForm = ({ onSubmit, previousWorkouts = [], initial }: WorkoutFormProps) => {
+const WorkoutForm = ({ onSubmit, previousWorkouts = [], initial, profile }: WorkoutFormProps) => {
   const { toast } = useToast();
   const { t } = useTranslation();
   
@@ -28,6 +33,10 @@ const WorkoutForm = ({ onSubmit, previousWorkouts = [], initial }: WorkoutFormPr
     bodyPains: [],
     customEquipment: ""
   });
+
+  // Low-impact mode follows the profile and the pain selected here until the switch is moved
+  const lowImpact = lowImpactOn(profile, formData.bodyPains ?? [], formData.lowImpact);
+  const lowImpactSuggested = !lowImpact && formData.lowImpact === undefined && lowImpactDefault(profile, formData.bodyPains ?? []).suggested;
 
   const timeOptions: TimeFrame[] = [10, 20, 30, 45, 60];
   
@@ -299,6 +308,28 @@ const WorkoutForm = ({ onSubmit, previousWorkouts = [], initial }: WorkoutFormPr
             </div>
           </div>
           
+          <Separator />
+
+          {/* Low-impact mode */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="workout-low-impact" className="font-medium text-lg">{t('Low-impact mode')}</Label>
+                <p className="text-sm text-gray-600">{t('Leaves out jumps, sprints and other high-impact moves.')}</p>
+              </div>
+              <Switch
+                id="workout-low-impact"
+                checked={lowImpact}
+                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, lowImpact: checked }))}
+              />
+            </div>
+            {lowImpactSuggested && (
+              <p className="rounded-xl bg-fitness-primary/10 px-3 py-2 text-sm text-foreground">
+                {t('Low-impact mode is recommended for you. Turn it on to leave out jumps and other high-impact moves.')}
+              </p>
+            )}
+          </div>
+
           <Separator />
           
           {/* Intensity */}

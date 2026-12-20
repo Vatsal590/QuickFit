@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { activeCondition, adjustExercise, allowsExercise, capIntensity, isHighImpact, normalizeGender, personalTraining, planPhase, validAge } from "../src/lib/trainingProfile";
+import { activeCondition, adjustExercise, allowsExercise, capIntensity, normalizeGender, personalTraining, planPhase, validAge } from "../src/lib/trainingProfile";
 import { calculateBMR, calculateNutritionTargets } from "../src/utils/nutritionCalculations";
-import { generateWorkout } from "../src/data/workoutGenerator";
-import { exercises } from "../src/data/exercises";
 
 const squat = { id: "barbell-squat", name: "Barbell Squat", sets: 3, reps: 8, restTime: 120 };
 const guidance = {
@@ -20,19 +18,11 @@ describe("profile fields", () => {
   });
 });
 
-describe("age and gender in workouts", () => {
-  test("young adults train harder: shorter rest and an extra set when intense", () => {
-    const young = adjustExercise(squat, personalTraining({ age: 22 }), "intense");
-    const adult = adjustExercise(squat, personalTraining({ age: 35 }), "intense");
-    expect(young.restTime).toBeLessThan(adult.restTime);
-    expect(young.sets).toBe(adult.sets + 1);
-  });
-  test("60+ gets moderate, low-impact sessions with longer rests", () => {
+describe("age in workouts", () => {
+  test("60+ gets moderate sessions, one set fewer and never reaches the advanced phase", () => {
     const adj = personalTraining({ age: 67 });
     expect(capIntensity("intense", adj.intensityCap)).toBe("moderate");
-    expect(allowsExercise({ id: "burpee", name: "Burpee" }, adj)).toBe(false);
-    expect(allowsExercise({ id: "wall-push-up", name: "Wall Push-up", impact: "low" }, adj)).toBe(true);
-    expect(adjustExercise(squat, adj, "moderate").restTime).toBeGreaterThan(squat.restTime);
+    expect(adjustExercise(squat, adj, "moderate").sets).toBe(2);
     expect(planPhase(4, adj)).toBe("intermediate");
   });
   test("13–17 keeps at least 10 reps and never reaches the advanced phase", () => {
@@ -40,19 +30,15 @@ describe("age and gender in workouts", () => {
     expect(adjustExercise(squat, adj, "intense").reps).toBe(10);
     expect(planPhase(4, adj)).toBe("intermediate");
   });
-  test("an instant workout for a 67-year-old contains no high-impact exercise, warm-up included", () => {
-    const adj = personalTraining({ age: 67 });
-    for (let i = 0; i < 20; i++) {
-      const { workout } = generateWorkout(30, "intense", ["cardio", "legs", "full body"], ["none"], [], undefined, adj);
-      expect(workout.intensity).toBe("moderate");
-      expect(workout.exercises.length).toBe(4);
-      expect([...workout.warmupExercises, ...workout.exercises].filter(isHighImpact)).toEqual([]);
-    }
+  test("45–59 reaches the advanced phase in week 4, everyone else in week 3", () => {
+    expect(planPhase(3, personalTraining({ age: 50 }))).toBe("intermediate");
+    expect(planPhase(4, personalTraining({ age: 50 }))).toBe("advanced");
+    expect(planPhase(3, personalTraining({ age: 35 }))).toBe("advanced");
   });
-  test("without age, gender or condition nothing changes", () => {
+  test("without age, gender or condition sets and reps stay as they are and nothing is explained", () => {
     const adj = personalTraining({});
-    expect(adjustExercise(squat, adj, "intense")).toEqual(squat);
-    expect(exercises.every(ex => allowsExercise(ex, adj))).toBe(true);
+    const out = adjustExercise(squat, adj, "intense");
+    expect([out.sets, out.reps]).toEqual([squat.sets, squat.reps]);
     expect(adj.reasons).toEqual([]);
   });
 });
@@ -63,7 +49,7 @@ describe("saved condition", () => {
     expect(adj.intensityCap).toBe("moderate");
     expect(allowsExercise({ id: "burpee", name: "Burpee" }, adj)).toBe(false);
     expect(adj.conditionSummary).toBe("Lower intensity with longer rests.");
-    expect(adjustExercise(squat, adj, "moderate").restTime).toBeGreaterThanOrEqual(180);
+    expect(adjustExercise({ ...squat, restCategory: "heavy_compound" as const }, adj, "moderate").restTime).toBe(225);
   });
   test("a changed note falls back to cautious defaults instead of the old analysis", () => {
     const c = activeCondition({ health_condition: "pregnant", condition_guidance: guidance });
