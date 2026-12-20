@@ -15,6 +15,7 @@ import { activityTracker } from '@/utils/activityTracker';
 import { useTranslation } from '@/contexts/TranslationContext';
 import { personalTraining, personalNotes } from '@/lib/trainingProfile';
 import { generatePersonalizedPlan } from '@/data/planGenerator';
+import { tValue } from '@/lib/displayText';
 
 interface WorkoutPlanGeneratorProps {
   isOpen: boolean;
@@ -32,12 +33,12 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
   const notes = personalNotes(personalTraining(profile, { pains: selectedPains }), t);
 
   const bodyPainOptions: { value: BodyPain; label: string }[] = [
-    { value: "knee pain", label: "Knee Pain" },
-    { value: "shoulder pain", label: "Shoulder Pain" },
-    { value: "hip pain", label: "Hip Pain" },
-    { value: "lower back pain", label: "Lower Back Pain" },
-    { value: "wrist pain", label: "Wrist Pain" },
-    { value: "ankle pain", label: "Ankle Pain" }
+    { value: "knee pain", label: t("Knee Pain") },
+    { value: "shoulder pain", label: t("Shoulder Pain") },
+    { value: "hip pain", label: t("Hip Pain") },
+    { value: "lower back pain", label: t("Lower Back Pain") },
+    { value: "wrist pain", label: t("Wrist Pain") },
+    { value: "ankle pain", label: t("Ankle Pain") }
   ];
 
   const toggleBodyPain = (pain: BodyPain) => {
@@ -141,10 +142,10 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-fitness-primary" />
-            Generate Workout Plan
+            {t('Generate Workout Plan')}
           </DialogTitle>
           <DialogDescription>
-            Create a personalized 30-day workout plan based on your fitness profile
+            {t('Create a personalized 30-day workout plan based on your fitness profile')}
           </DialogDescription>
         </DialogHeader>
 
@@ -154,9 +155,9 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
               <div className="bg-gray-100 rounded-full p-4 mb-4 mx-auto w-fit">
                 <Sparkles className="h-8 w-8 text-gray-400" />
               </div>
-              <h3 className="text-lg font-medium mb-2">Complete Your Profile First</h3>
+              <h3 className="text-lg font-medium mb-2">{t('Complete Your Profile First')}</h3>
               <p className="text-gray-500 mb-4">
-                You need to complete your fitness profile before generating a workout plan.
+                {t('You need to complete your fitness profile before generating a workout plan.')}
               </p>
               <Button
                 onClick={() => {
@@ -166,7 +167,7 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
                 }}
                 className="bg-fitness-primary hover:bg-fitness-primary/90"
               >
-                Complete Profile
+                {t('Complete Profile')}
               </Button>
             </CardContent>
           </Card>
@@ -175,17 +176,17 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
             <div className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Your Profile Summary</CardTitle>
+                  <CardTitle className="text-lg">{t('Your Profile Summary')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
-                  <div><strong>Goal:</strong> {capitalizeWords(profile.fitness_goal)}</div>
-                  <div><strong>Body Type:</strong> {Array.isArray(profile.body_type) ? profile.body_type.join(', ') : profile.body_type}</div>
+                  <div><strong>{t('Goal')}:</strong> {tValue(profile.fitness_goal, t)}</div>
+                  <div><strong>{t('Body Type')}:</strong> {(Array.isArray(profile.body_type) ? profile.body_type : [profile.body_type]).map((b: string) => tValue(b, t)).join(', ')}</div>
                   {profile.age ? <div><strong>{t('Age')}:</strong> {profile.age}</div> : null}
                   {profile.gender ? <div><strong>{t('Gender')}:</strong> {t(profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1))}</div> : null}
-                  <div><strong>Height:</strong> {profile.height}cm</div>
-                  <div><strong>Weight:</strong> {profile.weight}kg</div>
-                  <div><strong>Workout Days:</strong> {profile.workout_days_per_week} per week</div>
-                  <div><strong>Available Equipment:</strong> {profile.available_equipment.join(', ')}</div>
+                  <div><strong>{t('Height')}:</strong> {profile.height}cm</div>
+                  <div><strong>{t('Weight')}:</strong> {profile.weight}kg</div>
+                  <div><strong>{t('Workout Days')}:</strong> {profile.workout_days_per_week} {t('per week')}</div>
+                  <div><strong>{t('Available Equipment')}:</strong> {profile.available_equipment.map((e: string) => tValue(e, t)).join(', ')}</div>
                 </CardContent>
               </Card>
 
@@ -206,12 +207,12 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <AlertTriangle className="h-5 w-5 text-fitness-primary" />
-                    Any Body Pains?
+                    {t('Any Body Pains?')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-600 mb-3">
-                    Select any areas where you experience pain. We'll customize your plan to avoid aggravating these areas.
+                    {t('Select any areas where you experience pain. We\'ll customize your plan to avoid aggravating these areas.')}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {bodyPainOptions.map(({ value, label }) => (
@@ -236,7 +237,7 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
         {profile && (
           <div className="flex gap-3 mt-4 pt-4 border-t flex-shrink-0">
             <Button variant="outline" onClick={onClose} className="flex-1">
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               onClick={generateWorkoutPlan}
@@ -246,10 +247,10 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
               {isGenerating ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Generating...
+                  {t('Generating...')}
                 </>
               ) : (
-                'Generate Plan'
+                t('Generate Plan')
               )}
             </Button>
           </div>

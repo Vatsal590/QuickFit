@@ -8,8 +8,7 @@ import { factKey, hasMemoryConsent } from '../_shared/memory-fact.ts';
 const KINDS = ["workout", "meal", "weight", "pain", "difficulty", "goal", "preference", "plan"] as const;
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("status") }),
-  z.object({ action: z.literal("consent"), email_opt_in: z.boolean().optional() }),
-  z.object({ action: z.literal("set_email_opt_in"), value: z.boolean() }),
+  z.object({ action: z.literal("consent") }),
   z.object({ action: z.literal("remember"), kind: z.enum(KINDS), text: z.string().trim().min(1).max(1100), occurredAt: z.string().datetime().optional() }),
   z.object({ action: z.literal("delete") }),
   z.object({ action: z.literal('context'), scope: z.enum(['instant','plan','food','diet']), snapshot: Snapshot }),
@@ -45,21 +44,15 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case "status":
-        return json({ consented: !!row?.consent_at, memory_ready: !!row?.entity_id, consent_at: row?.consent_at ?? null, email_opt_in: row?.email_insights_opt_in ?? false });
+        return json({ consented: !!row?.consent_at, memory_ready: !!row?.entity_id, consent_at: row?.consent_at ?? null });
 
       case "consent": {
         // Consent is saved even if the memory service is down; the memory itself is created later.
         const consent_at = row?.consent_at ?? new Date().toISOString();
         const entityId = row?.entity_id ?? await ensureEntity(uid, consent_at).catch((e) => { console.error("memory consent entity", e instanceof BasiraError ? `${e.status} ${e.code}` : e); return null; });
-        const { error } = await db.from("user_memory").upsert({ user_id: uid, entity_id: entityId, consent_at, email_insights_opt_in: body.email_opt_in ?? row?.email_insights_opt_in ?? false });
+        const { error } = await db.from("user_memory").upsert({ user_id: uid, entity_id: entityId, consent_at });
         if (error) throw error;
         return json({ consented: true, consent_at, memory_ready: !!entityId });
-      }
-
-      case "set_email_opt_in": {
-        if (!row) return json({ error: "no_consent" }, 409);
-        await db.from("user_memory").update({ email_insights_opt_in: body.value }).eq("user_id", uid);
-        return json({ ok: true });
       }
 
       case 'context': {

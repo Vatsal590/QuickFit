@@ -6,9 +6,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { useTranslation } from '@/contexts/TranslationContext';
+import { dateLocale, tValue } from '@/lib/displayText';
 
 const FoodLogsList = () => {
   const { user } = useAuth();
+  const { t, language } = useTranslation();
   const [logs, setLogs] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -31,7 +34,7 @@ const FoodLogsList = () => {
       setLogs(data || []);
     } catch (error: any) {
       console.error('Error fetching logs:', error);
-      toast.error('Failed to load food logs');
+      toast.error(t('Failed to load food logs'));
     } finally {
       setIsLoading(false);
     }
@@ -43,22 +46,22 @@ const FoodLogsList = () => {
       if (error) throw error;
       
       setLogs(logs.filter(log => log.id !== logId));
-      toast.success('Meal log deleted');
+      toast.success(t('Meal log deleted'));
     } catch (error: any) {
       console.error('Error deleting log:', error);
-      toast.error('Failed to delete meal log');
+      toast.error(t('Failed to delete meal log'));
     }
   };
 
   if (isLoading) {
-    return <Card><CardContent className="p-6">Loading...</CardContent></Card>;
+    return <Card><CardContent className="p-6">{t('Loading...')}</CardContent></Card>;
   }
 
   if (logs.length === 0) {
     return (
       <Card>
         <CardContent className="p-6 text-center text-muted-foreground">
-          No meals logged yet. Start by uploading a photo!
+          {t('No meals logged yet. Start by uploading a photo!')}
         </CardContent>
       </Card>
     );
@@ -67,16 +70,16 @@ const FoodLogsList = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent Meals</CardTitle>
+        <CardTitle>{t('Recent Meals')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {logs.map((log) => (
           <div key={log.id} className="p-4 border rounded-lg space-y-2">
             <div className="flex items-start justify-between">
               <div>
-                <div className="font-semibold capitalize">{log.meal_type || 'Meal'}</div>
+                <div className="font-semibold capitalize">{tValue(log.meal_type || 'Meal', t)}</div>
                 <div className="text-sm text-muted-foreground">
-                  {format(new Date(log.created_at), 'MMM d, yyyy h:mm a')}
+                  {format(new Date(log.created_at), 'PPp', { locale: dateLocale(language) })}
                 </div>
               </div>
               <Button
@@ -98,19 +101,19 @@ const FoodLogsList = () => {
 
             <div className="grid grid-cols-4 gap-2 text-sm">
               <div>
-                <div className="text-muted-foreground">Calories</div>
+                <div className="text-muted-foreground">{t('Calories')}</div>
                 <div className="font-semibold">{Math.round(log.total_calories)}</div>
               </div>
               <div>
-                <div className="text-muted-foreground">Protein</div>
+                <div className="text-muted-foreground">{t('Protein')}</div>
                 <div className="font-semibold">{Math.round(log.total_protein)}g</div>
               </div>
               <div>
-                <div className="text-muted-foreground">Carbs</div>
+                <div className="text-muted-foreground">{t('Carbs')}</div>
                 <div className="font-semibold">{Math.round(log.total_carbs)}g</div>
               </div>
               <div>
-                <div className="text-muted-foreground">Fats</div>
+                <div className="text-muted-foreground">{t('Fats')}</div>
                 <div className="font-semibold">{Math.round(log.total_fats)}g</div>
               </div>
             </div>

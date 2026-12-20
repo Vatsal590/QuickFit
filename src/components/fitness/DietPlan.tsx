@@ -22,7 +22,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { nutritionTargetsForProfile } from '@/utils/nutritionCalculations';
-import { activeCondition } from '@/lib/trainingProfile';
+import { activeCondition, conditionHasEffect } from '@/lib/trainingProfile';
+import { tValue } from '@/lib/displayText';
 import { setCoachContext, compactContext } from '@/lib/coachContext';
 import { rememberFact } from '@/lib/memory';
 
@@ -276,7 +277,7 @@ const DietPlan = () => {
 
       toast({
         title: t("Diet Plan Generated!"),
-        description: `${t('Your scientifically calculated')} ${nutritionTargets.goalType} ${t('plan is ready with')} ${targetCalories} ${t('calories')} (P: ${targetProtein}g, C: ${targetCarbs}g, F: ${targetFats}g).`
+        description: `${t('Your scientifically calculated {goal} plan is ready with {calories} calories').replace('{goal}', ((g: string) => (g.toLowerCase() === nutritionTargets.goalType ? nutritionTargets.goalType : g))(tValue(nutritionTargets.goalType, t))).replace('{calories}', String(targetCalories))} (P: ${targetProtein}g, C: ${targetCarbs}g, F: ${targetFats}g).`
       });
     } catch (error) {
       console.error('Error generating diet plan:', error);
@@ -738,7 +739,7 @@ const DietPlan = () => {
           .eq('is_active', true);
       }
         
-      sonnerToast.success(`${t(mealType.charAt(0).toUpperCase() + mealType.slice(1))} ${t('updated for')} ${time}+ ${t('min cook time')}`);
+      sonnerToast.success(t('{meal} updated for {time}+ min cook time').replace('{meal}', t(mealType.charAt(0).toUpperCase() + mealType.slice(1))).replace('{time}', String(time)));
     } catch (error) {
       console.error('Error updating cook time:', error);
       sonnerToast.error(t('Failed to save changes'));
@@ -868,7 +869,7 @@ const DietPlan = () => {
               {t('Your Nutrition Plan')}
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
-              {t(getPlanType())} • {profile.taste_preferences?.join(', ') || 'American'} {t('Cuisine')}
+              {t(getPlanType())} • {(profile.taste_preferences?.length ? profile.taste_preferences : ['American']).map((c: string) => tValue(c, t)).join(', ')} {t('Cuisine')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 w-full md:w-auto">
@@ -1087,7 +1088,7 @@ const DietPlan = () => {
                 ))}
               </div>
             )}
-            {condition && (condition.dietNote || condition.summary) && (
+            {conditionHasEffect(condition) && (condition.dietNote || condition.summary) && (
               <p className="rounded-xl bg-fitness-primary/10 px-3 py-2 text-sm text-foreground">
                 💡 {condition.dietNote || condition.summary}
               </p>

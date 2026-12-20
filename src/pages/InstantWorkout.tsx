@@ -149,12 +149,12 @@ const InstantWorkout = () => {
       }
       
       const customMsg = uniqueCustomExercises.length > 0 
-        ? ` ${t('Including')} ${uniqueCustomExercises.length} ${t('AI-suggested exercise')}${uniqueCustomExercises.length > 1 ? 's' : ''} ${t('for your custom equipment')}!`
+        ? ` ${t(uniqueCustomExercises.length > 1 ? 'Including {count} AI-suggested exercises for your custom equipment!' : 'Including {count} AI-suggested exercise for your custom equipment!').replace('{count}', String(uniqueCustomExercises.length))}`
         : '';
       
       toast({
         title: t("Workout generated"),
-        description: `${t('Your')} ${finalWorkout.duration} ${t('minute workout is ready with 5-min warmup and cooldown')}!${customMsg}`,
+        description: `${t('Your {minutes} minute workout is ready with 5-min warmup and cooldown!').replace('{minutes}', String(finalWorkout.duration))}${customMsg}`,
       });
       
       addWorkoutToHistory(finalWorkout);

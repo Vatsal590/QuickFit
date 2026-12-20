@@ -29,13 +29,13 @@ const Plans = () => {
     try {
       await deleteWorkoutPlan(planId);
       toast({
-        title: "Plan deleted",
-        description: "Your workout plan has been deleted successfully.",
+        title: t("Plan deleted"),
+        description: t("Your workout plan has been deleted successfully."),
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to delete workout plan. Please try again.",
+        title: t("Error"),
+        description: t("Failed to delete workout plan. Please try again."),
         variant: "destructive"
       });
     }
@@ -46,13 +46,13 @@ const Plans = () => {
     try {
       await markDayComplete(planId, dayNumber);
       toast({
-        title: "Day completed!",
-        description: "Great job! Your progress has been saved.",
+        title: t("Day completed!"),
+        description: t("Great job! Your progress has been saved."),
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to mark day as complete. Please try again.",
+        title: t("Error"),
+        description: t("Failed to mark day as complete. Please try again."),
         variant: "destructive"
       });
     }
@@ -113,7 +113,7 @@ const Plans = () => {
               }}
               className="mb-4 text-fitness-primary hover:text-fitness-primary/80 flex items-center gap-2"
             >
-              ← Back to Plans
+              ← {t('Back to Plans')}
             </button>
             <WorkoutPlanViewer
               plan={selectedPlan}

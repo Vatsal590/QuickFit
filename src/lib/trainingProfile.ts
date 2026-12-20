@@ -127,6 +127,11 @@ export const activeCondition = (profile?: ProfileLike | null): ConditionGuidance
   return saved && saved.source === text ? saved : { ...CAUTIOUS, source: text };
 };
 
+/** True when the saved note changes anything; a note such as "no pain" changes nothing and needs no explanation. */
+export const conditionHasEffect = (c: ConditionGuidance | null): boolean =>
+  !!c && (!!c.pending || c.intensityCap !== 'intense' || c.avoidHighImpact || c.avoidExerciseIds.length > 0 ||
+    c.volumeMultiplier < 1 || c.restMultiplier > 1 || c.calorieAdjustPercent !== 0 || c.avoidFoods.length > 0 || c.seeProfessional);
+
 export const REASONS = {
   teen: 'Ages 13–17: at least 10 reps per set, technique first and no Olympic lifts.',
   young: 'Ages 18–29: one extra set and one extra exercise once you are past the beginner stage.',
@@ -199,7 +204,7 @@ export const personalTraining = (profile?: ProfileLike | null, session: SessionC
       adj.maxPlanPhase = condition.intensityCap === 'light' ? 'beginner' : 'intermediate';
     }
     if (condition.pending) adj.reasons.push(REASONS.pending);
-    else if (condition.summary) adj.conditionSummary = condition.summary;
+    else if (condition.summary && conditionHasEffect(condition)) adj.conditionSummary = condition.summary;
     if (condition.seeProfessional) adj.reasons.push(REASONS.professional);
   }
   return adj;

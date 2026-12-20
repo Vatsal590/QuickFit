@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import ExerciseTimer from './ExerciseTimer';
 import { useTranslation } from '@/contexts/TranslationContext';
+import { tValue, workoutTitle } from '@/lib/displayText';
 import { setLiveWorkout } from '@/lib/workoutContext';
 import { setCoachContext, compactContext } from '@/lib/coachContext';
 import type { WorkoutFormData } from '@/types';
@@ -455,7 +456,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
     
     return equipment
       .filter(item => item !== "none")
-      .map(item => t(item.charAt(0).toUpperCase() + item.slice(1)))
+      .map(item => tValue(item, t))
       .join(", ");
   };
   
@@ -527,11 +528,11 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
                       <p className="text-xs text-gray-500">
                         {isWarmupOrCooldown 
                           ? (typeof exercise.reps === 'number' && exercise.reps > 30)
-                              ? `${exercise.reps} secs`
+                              ? `${exercise.reps} ${t('secs')}`
                               : (typeof exercise.reps === 'string' && exercise.reps.includes('seconds'))
-                                ? exercise.reps
-                                : `${exercise.reps} reps`
-                          : `${exercise.sets} sets × ${exercise.reps} reps • ${exercise.restTime}s rest`
+                                ? exercise.reps.replace('seconds', t('seconds'))
+                                : `${exercise.reps} ${t('reps')}`
+                          : `${exercise.sets} ${t('sets')} × ${exercise.reps} ${t('reps')} • ${exercise.restTime}s ${t('rest')}`
                         }
                       </p>
                     </div>
@@ -594,7 +595,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
                      <p><strong>{isWarmupOrCooldown ? t('Time') + ':' : t('Sets') + ':'}</strong> {isWarmupOrCooldown ? t('As shown') : exercise.sets}</p>
                      <p><strong>{isWarmupOrCooldown && (typeof exercise.reps === 'number' && exercise.reps > 30) ? t('Duration') + ':' : t('Reps') + ':'}</strong> {exercise.reps}</p>
                      {exercise.restTime && !isWarmupOrCooldown && <p><strong>{t('Rest')}:</strong> {exercise.restTime}s</p>}
-                     {exercise.description && !exercise.isCustomEquipment && <p><strong>{t('Description')}:</strong> {exercise.description}</p>}
+                     {exercise.description && !exercise.isCustomEquipment && <p><strong>{t('Description')}:</strong> {t(exercise.description)}</p>}
                    </div>
                    
                    {/* Timer for time-based exercises */}
@@ -637,9 +638,9 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
       
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle className="text-2xl">{workout.title}</CardTitle>
+          <CardTitle className="text-2xl">{workoutTitle(workout.title, t)}</CardTitle>
           <CardDescription>
-            {t('Your customized')} {workout.duration} {t('minute workout')}
+            {t('Your customized {minutes} minute workout').replace('{minutes}', String(workout.duration))}
           </CardDescription>
           
           <div className="grid grid-cols-3 gap-4 mt-4">
@@ -660,7 +661,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
               <span className="text-sm text-gray-500">{t('Focus')}</span>
               <span className="font-medium text-center text-sm">
                 {workout.targetMuscleGroups.length === 1 
-                  ? t(workout.targetMuscleGroups[0].charAt(0).toUpperCase() + workout.targetMuscleGroups[0].slice(1))
+                  ? tValue(workout.targetMuscleGroups[0], t)
                   : workout.targetMuscleGroups.includes("full body") 
                     ? t("Full Body") 
                     : t("Multiple")}

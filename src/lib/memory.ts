@@ -15,7 +15,7 @@ export async function memoryCall<T = any>(body: Record<string, unknown>): Promis
 }
 
 export async function memoryStatus() {
-  const s = await memoryCall<{ consented: boolean; consent_at: string | null; email_opt_in: boolean }>({ action: "status" });
+  const s = await memoryCall<{ consented: boolean; consent_at: string | null }>({ action: "status" });
   const { data } = await supabase.auth.getSession();
   if (s && data.session) consentCache = { uid: data.session.user.id, consented: s.consented };
   return s;

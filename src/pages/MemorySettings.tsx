@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import PageContainer from "@/components/layout/PageContainer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useTranslation } from "@/contexts/TranslationContext";
@@ -11,7 +10,7 @@ import { toast } from "sonner";
 
 export default function MemorySettings() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<{ consented: boolean; consent_at: string | null; email_opt_in: boolean } | null>(null);
+  const [status, setStatus] = useState<{ consented: boolean; consent_at: string | null } | null>(null);
   const [loading, setLoading] = useState(true);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,10 +24,6 @@ export default function MemorySettings() {
     setBusy(false);
     if (!r) return toast.error(t("Memory is unavailable right now. Please try again later."));
     resetMemoryCache(); toast.success(t("Memory turned on")); load();
-  }
-  async function setEmail(v: boolean) {
-    setStatus((s) => (s ? { ...s, email_opt_in: v } : s));
-    await memoryCall({ action: "set_email_opt_in", value: v });
   }
   async function deleteAll() {
     setBusy(true);
@@ -51,10 +46,6 @@ export default function MemorySettings() {
             {loading ? <p className="text-sm text-muted-foreground">{t("Loading...")}</p> : status?.consented ? (
               <>
                 <p className="text-sm">{t("Memory is on since")} {status.consent_at ? new Date(status.consent_at).toLocaleDateString() : ''}.</p>
-                <label className="flex items-center justify-between gap-4 text-sm">
-                  <span>{t("Email me my weekly progress insight")}</span>
-                  <Switch checked={status.email_opt_in} onCheckedChange={setEmail} />
-                </label>
                 <AlertDialog>
                   <AlertDialogTrigger asChild><Button variant="destructive" disabled={busy}>{t("Delete my memory")}</Button></AlertDialogTrigger>
                   <AlertDialogContent>

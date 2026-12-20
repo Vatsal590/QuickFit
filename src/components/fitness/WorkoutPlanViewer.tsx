@@ -8,6 +8,8 @@ import { WorkoutPlan } from '@/types';
 import ExerciseTimer from '@/components/workout/ExerciseTimer';
 import { setCoachContext, compactContext } from '@/lib/coachContext';
 import { setLiveWorkout } from '@/lib/workoutContext';
+import { useTranslation } from '@/contexts/TranslationContext';
+import { focusLabel, planTitle, tValue } from '@/lib/displayText';
 
 interface WorkoutPlanViewerProps {
   plan: WorkoutPlan;
@@ -15,14 +17,10 @@ interface WorkoutPlanViewerProps {
 }
 
 const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkComplete }) => {
+  const { t } = useTranslation();
   const [selectedExercise, setSelectedExercise] = useState<any>(null);
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [showTimer, setShowTimer] = useState<{ exerciseIndex: number; show: boolean } | null>(null);
-
-  const capitalizedPlanType = plan.goal
-    .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
 
   const dailyWorkouts = plan.dailyWorkouts || [];
   
@@ -471,14 +469,14 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
         <CardHeader>
           <div className="flex justify-between items-start">
             <div>
-              <CardTitle className="text-2xl">{plan.title}</CardTitle>
+              <CardTitle className="text-2xl">{planTitle(plan.title, t)}</CardTitle>
               <p className="text-gray-600 mt-2">
-                {plan.daysLeft} days remaining of {plan.duration}-day program
+                {t('{left} days remaining of {total}-day program').replace('{left}', String(plan.daysLeft)).replace('{total}', String(plan.duration))}
               </p>
             </div>
             <Badge variant="secondary" className="bg-fitness-primary/10 text-fitness-primary">
               <Target className="h-3 w-3 mr-1" />
-              {capitalizedPlanType}
+              {tValue(plan.goal, t)}
             </Badge>
           </div>
           
@@ -497,13 +495,13 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                 disabled={selectedDay === 1}
                 className="px-3"
               >
-                Previous
+                {t('Previous')}
               </Button>
               
               <div className="text-center">
-                <div className="text-sm text-gray-500">Day</div>
+                <div className="text-sm text-gray-500">{t('Day')}</div>
                 <div className="text-2xl font-bold text-fitness-primary">{selectedDay}</div>
-                <div className="text-xs text-gray-500">of {dailyWorkouts.length}</div>
+                <div className="text-xs text-gray-500">{t('of')} {dailyWorkouts.length}</div>
               </div>
               
               <Button
@@ -518,7 +516,7 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                 disabled={selectedDay === dailyWorkouts.length || !isDayAccessible(selectedDay + 1)}
                 className="px-3"
               >
-                Next
+                {t('Next')}
               </Button>
             </div>
             
@@ -530,8 +528,8 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
               />
             </div>
             <div className="flex justify-between mt-2 text-xs text-gray-500">
-              <span>{dailyWorkouts.filter((d: any) => d.completed).length} completed</span>
-              <span>{dailyWorkouts.length - dailyWorkouts.filter((d: any) => d.completed).length} remaining</span>
+              <span>{dailyWorkouts.filter((d: any) => d.completed).length} {t('completed')}</span>
+              <span>{dailyWorkouts.length - dailyWorkouts.filter((d: any) => d.completed).length} {t('remaining')}</span>
             </div>
           </div>
         </CardHeader>
@@ -553,12 +551,9 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                   {selectedDayData.completed ? <CheckCircle className="h-5 w-5" /> : selectedDayData.day}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg">Day {selectedDayData.day}</h3>
+                  <h3 className="font-semibold text-lg">{t('Day')} {selectedDayData.day}</h3>
                   <p className="text-sm text-gray-600">
-                    {selectedDayData.isRestDay ? 'Rest Day' : (() => {
-                      const focus = selectedDayData?.workout?.focus?.replace('_', ' ') || '';
-                      return focus.toLowerCase().includes('training') ? focus : `${focus} training`;
-                    })()}
+                    {selectedDayData.isRestDay ? t('Rest Day') : focusLabel(selectedDayData?.workout?.focus, t)}
                   </p>
                 </div>
               </div>
@@ -568,13 +563,13 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                   className="bg-fitness-secondary hover:bg-fitness-secondary/90"
                 >
                   <CheckCircle className="h-4 w-4 mr-2" />
-                  Complete
+                  {t('Complete')}
                 </Button>
               )}
               {selectedDayData.completed && (
                 <div className="flex items-center gap-2">
                   <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                    Completed ✓
+                    {t('Completed')} ✓
                   </Badge>
                   {selectedDayData.day < dailyWorkouts.length && (
                     <Button
@@ -582,7 +577,7 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                       size="sm"
                       className="bg-fitness-primary hover:bg-fitness-primary/90"
                     >
-                      Next Day
+                      {t('Next Day')}
                     </Button>
                   )}
                 </div>
@@ -592,7 +587,7 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
 
           {!selectedDayData.isRestDay && selectedDayData.workout?.exercises && (
             <CardContent>
-              <h3 className="font-medium mb-3 text-lg">Exercises ({selectedDayData.workout.exercises.length})</h3>
+              <h3 className="font-medium mb-3 text-lg">{t('Exercises')} ({selectedDayData.workout.exercises.length})</h3>
               <div className="space-y-3">
                 {selectedDayData.workout.exercises.map((exercise: any, index: number) => (
                   <Dialog key={index}>
@@ -608,7 +603,7 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                               <Play className="h-3 w-3 text-fitness-primary" />
                             </h4>
                             <p className="text-sm text-gray-600">
-                              {exercise.sets} sets × {exercise.reps} • {exercise.rest} rest
+                              {exercise.sets} {t('sets')} × {exercise.reps} • {exercise.rest} {t('rest')}
                             </p>
                           </div>
                         </div>
@@ -633,15 +628,15 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                           />
                         </div>
                         <div className="space-y-2 text-sm">
-                          <p><strong>Sets:</strong> {exercise.sets}</p>
-                          <p><strong>Reps:</strong> {exercise.reps}</p>
-                          <p><strong>Rest:</strong> {exercise.rest}</p>
+                          <p><strong>{t('Sets')}:</strong> {exercise.sets}</p>
+                          <p><strong>{t('Reps')}:</strong> {exercise.reps}</p>
+                          <p><strong>{t('Rest')}:</strong> {exercise.rest}</p>
                         </div>
                         
                         {/* Rest Timer */}
                         <div className="mt-4">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium">Rest Timer</span>
+                            <span className="text-sm font-medium">{t('Rest Timer')}</span>
                             <Button 
                               variant="outline" 
                               size="sm"
@@ -652,7 +647,7 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
                               )}
                             >
                               <Timer className="h-4 w-4 mr-1" />
-                              {showTimer?.exerciseIndex === index && showTimer?.show ? 'Hide' : 'Start'} Timer
+                              {t(showTimer?.exerciseIndex === index && showTimer?.show ? 'Hide Timer' : 'Start Timer')}
                             </Button>
                           </div>
                           
@@ -680,10 +675,10 @@ const WorkoutPlanViewer: React.FC<WorkoutPlanViewerProps> = ({ plan, onMarkCompl
               <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
                 <div className="flex items-center mb-2">
                   <Calendar className="h-5 w-5 text-blue-600 mr-2" />
-                  <h4 className="font-medium text-blue-900">Rest Day</h4>
+                  <h4 className="font-medium text-blue-900">{t('Rest Day')}</h4>
                 </div>
                 <p className="text-sm text-blue-700 leading-relaxed">
-                  {selectedDayData.restType || 'Rest and recovery day. Stay hydrated, get good sleep, and let your muscles recover. Light stretching or walking is encouraged!'}
+                  {t(selectedDayData.restType || 'Rest and recovery day. Stay hydrated, get good sleep, and let your muscles recover. Light stretching or walking is encouraged!')}
                 </p>
               </div>
             </CardContent>

@@ -7,6 +7,7 @@ import { WorkoutPlan } from '@/types';
 import { Calendar, Clock, Target, Play, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useTranslation } from '@/contexts/TranslationContext';
+import { dateLocale, planTitle } from '@/lib/displayText';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,7 +30,7 @@ const UserWorkoutPlans = ({
   onSelectPlan = () => {}, 
   onDeletePlan = () => {} 
 }: UserWorkoutPlansProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [planToDelete, setPlanToDelete] = React.useState<string | null>(null);
 
@@ -96,7 +97,7 @@ const UserWorkoutPlans = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="font-semibold text-lg capitalize">
-                    {plan.title}
+                    {planTitle(plan.title, t)}
                   </h3>
                   <Badge variant="secondary" className="capitalize">
                     {plan.goal}
@@ -106,7 +107,7 @@ const UserWorkoutPlans = ({
                 <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
                   <div className="flex items-center">
                     <Calendar className="h-4 w-4 text-fitness-primary mr-1" />
-                    <span>{t('Created')} {format(new Date(plan.createdAt), 'MMM d, yyyy')}</span>
+                    <span>{t('Created')} {format(new Date(plan.createdAt), 'PP', { locale: dateLocale(language) })}</span>
                   </div>
                   <div className="flex items-center">
                     <Clock className="h-4 w-4 text-fitness-primary mr-1" />

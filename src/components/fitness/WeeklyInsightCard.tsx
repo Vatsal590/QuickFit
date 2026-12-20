@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,7 +24,6 @@ export default function WeeklyInsightCard() {
         {t("Your weekly progress insight")}
       </h2>
       <p className="text-sm text-foreground whitespace-pre-wrap">{insight.summary}</p>
-      <Link to="/memory-settings" className="mt-3 inline-block text-xs text-muted-foreground underline">{t("Get this by email")}</Link>
     </div>
   );
 }

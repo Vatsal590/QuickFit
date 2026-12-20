@@ -6,6 +6,7 @@ import { WorkoutHistoryItem, Workout } from '@/types';
 import { format } from 'date-fns';
 import { CheckCircle, Clock, Dumbbell } from 'lucide-react';
 import { useTranslation } from '@/contexts/TranslationContext';
+import { dateLocale, tValue, workoutTitle } from '@/lib/displayText';
 
 interface WorkoutHistoryProps {
   history: WorkoutHistoryItem[];
@@ -14,7 +15,7 @@ interface WorkoutHistoryProps {
 }
 
 const WorkoutHistory = ({ history, recentWorkouts, onView }: WorkoutHistoryProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   // Match history items with workout details
   const historyWithDetails = history.map(historyItem => {
     const matchingWorkout = recentWorkouts.find(w => w.id === historyItem.workoutId);
@@ -70,7 +71,7 @@ const WorkoutHistory = ({ history, recentWorkouts, onView }: WorkoutHistoryProps
         {sortedDates.map(dateStr => (
           <div key={dateStr} className="space-y-3">
             <h3 className="font-medium text-sm text-gray-500">
-              {format(new Date(dateStr), 'EEEE, MMMM d, yyyy')}
+              {format(new Date(dateStr), 'PPPP', { locale: dateLocale(language) })}
             </h3>
             <div className="space-y-2">
               {groupedByDate[dateStr].map(item => (
@@ -81,7 +82,7 @@ const WorkoutHistory = ({ history, recentWorkouts, onView }: WorkoutHistoryProps
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center">
                       <h4 className="font-medium">
-                        {item.workout?.title || "Workout"}
+                        {item.workout?.title ? workoutTitle(item.workout.title, t) : t("Workout")}
                       </h4>
                       {item.completed && (
                         <span className="ml-2 flex items-center text-green-600 text-sm">
@@ -91,7 +92,7 @@ const WorkoutHistory = ({ history, recentWorkouts, onView }: WorkoutHistoryProps
                       )}
                     </div>
                     <span className="text-xs text-gray-500">
-                      {format(new Date(item.date), 'h:mm a')}
+                      {format(new Date(item.date), 'p', { locale: dateLocale(language) })}
                     </span>
                   </div>
                   
@@ -111,7 +112,7 @@ const WorkoutHistory = ({ history, recentWorkouts, onView }: WorkoutHistoryProps
                                 ? t("Multiple")
                                 : item.workout.equipment
                                     .filter(eq => eq !== "none")
-                                    .map(eq => t(eq.charAt(0).toUpperCase() + eq.slice(1)))
+                                    .map(eq => tValue(eq, t))
                                     .join(", ")}
                           </span>
                         </div>

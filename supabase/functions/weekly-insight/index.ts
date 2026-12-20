@@ -10,18 +10,6 @@ function weekStart(d = new Date()) {
   return x;
 }
 
-async function sendEmail(to: string, summary: string) {
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) return;
-  const from = Deno.env.get("RESEND_FROM") ?? "QuickFit <onboarding@resend.dev>";
-  const html = `<p>${summary.replace(/[<>&]/g, "").replace(/\n/g, "<br>")}</p><p style="color:#888;font-size:12px">You get this because you opted in to weekly insights in QuickFit Memory settings.</p>`;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to, subject: "Your QuickFit week", html }),
-  });
-  if (!r.ok) console.error("resend", r.status, await r.text());
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const db = admin();
@@ -29,7 +17,7 @@ Deno.serve(async (req) => {
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
   const prevWeek = new Date(weekStart().getTime() - 7 * 864e5).toISOString();
 
-  const { data: users } = await db.from("user_memory").select("user_id, entity_id, email_insights_opt_in").not("consent_at", "is", null).not("entity_id", "is", null);
+  const { data: users } = await db.from("user_memory").select("user_id, entity_id").not("consent_at", "is", null).not("entity_id", "is", null);
   const { data: done } = await db.from("weekly_insights").select("user_id").eq("week_start", ws);
   const doneSet = new Set((done ?? []).map((d) => d.user_id));
   const todo = (users ?? []).filter((u) => !doneSet.has(u.user_id));
@@ -37,7 +25,7 @@ Deno.serve(async (req) => {
 
   for (const u of todo) {
     if (processed >= BATCH) break;
-    const { data: profile } = await db.from("profiles").select("email, last_used").eq("id", u.user_id).maybeSingle();
+    const { data: profile } = await db.from("profiles").select("last_used").eq("id", u.user_id).maybeSingle();
     if (!profile?.last_used || profile.last_used < since) continue; // only active users
     processed++;
     try {
@@ -47,7 +35,6 @@ Deno.serve(async (req) => {
         `Completed sessions last week: ${count ?? 0}\nRemembered facts:\n${facts.map((f) => "- " + f.text).join("\n")}`);
       if (!summary) continue;
       await db.from("weekly_insights").upsert({ user_id: u.user_id, week_start: ws, summary }, { onConflict: "user_id,week_start" });
-      if (u.email_insights_opt_in && profile.email) await sendEmail(profile.email, summary);
     } catch (e) {
       console.error("weekly insight failed", u.user_id, e);
     }
