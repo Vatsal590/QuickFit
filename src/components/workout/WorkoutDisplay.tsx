@@ -12,6 +12,8 @@ import { useTranslation } from '@/contexts/TranslationContext';
 import { setLiveWorkout } from '@/lib/workoutContext';
 import { setCoachContext, compactContext } from '@/lib/coachContext';
 import type { WorkoutFormData } from '@/types';
+import { Input } from '@/components/ui/input';
+import { EDIT_LIMITS, type EditableField } from '@/lib/workoutEdit';
 interface WorkoutDisplayProps {
   workout: Workout;
   onBack: () => void;
@@ -20,6 +22,7 @@ interface WorkoutDisplayProps {
   preferences?: WorkoutFormData | null;
   onSwapExercise?: (index: number) => void;
   onRemoveExercise?: (index: number) => void;
+  onEditExercise?: (index: number, field: EditableField, value: string) => void;
 }
 
 interface CompletedExercise {
@@ -28,7 +31,7 @@ interface CompletedExercise {
   restTimersCompleted: number;
 }
 
-const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, preferences, onSwapExercise, onRemoveExercise }: WorkoutDisplayProps) => {
+const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, preferences, onSwapExercise, onRemoveExercise, onEditExercise }: WorkoutDisplayProps) => {
   const [feel, setFeel] = useState<'easy' | 'just right' | 'hard' | undefined>(undefined);
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -583,6 +586,16 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
                        />
                      </div>
                    )}
+                   {!isWarmupOrCooldown && onEditExercise && (
+                     <div className="grid grid-cols-3 gap-2">
+                       {(['sets', 'reps', 'restTime'] as EditableField[]).map((field) => (
+                         <label key={field} className="text-xs text-muted-foreground">
+                           {field === 'restTime' ? `${t('Rest')} (s)` : t(field === 'sets' ? 'Sets' : 'Reps')}
+                           <Input type="number" inputMode="numeric" min={EDIT_LIMITS[field][0]} max={EDIT_LIMITS[field][1]} key={`${exercise.id}-${field}-${exercise[field]}`} defaultValue={exercise[field]} onBlur={(e) => onEditExercise(index, field, e.target.value)} className="mt-1 h-10 text-base text-foreground" />
+                         </label>
+                       ))}
+                     </div>
+                   )}
                    <div className="space-y-2 text-sm">
                      <p><strong>{isWarmupOrCooldown ? t('Time') + ':' : t('Sets') + ':'}</strong> {isWarmupOrCooldown ? t('As shown') : exercise.sets}</p>
                      <p><strong>{isWarmupOrCooldown && (typeof exercise.reps === 'number' && exercise.reps > 30) ? t('Duration') + ':' : t('Reps') + ':'}</strong> {exercise.reps}</p>
@@ -625,7 +638,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
         className="mb-4 pl-0 flex items-center gap-1 text-fitness-primary hover:text-fitness-primary/80"
       >
         <ArrowLeft className="h-4 w-4" />
-        {t('Back')}
+        {t(onSwapExercise ? 'Change my selections' : 'Back')}
       </Button>
       
       <Card className="shadow-lg">
@@ -711,7 +724,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
           {activeSection === 'main' && (
             <>
               <h3 className="font-medium mb-3 text-lg">{t('Main Exercises')} ({workout.exercises.length})</h3>
-              {onSwapExercise && <p className="mb-3 text-xs text-muted-foreground">{t('Tap the arrows to swap an exercise or the cross to remove it.')}</p>}
+              {onSwapExercise && <p className="mb-3 text-xs text-muted-foreground">{t('Tap an exercise to change its sets, reps and rest. Use the arrows to swap it or the cross to remove it.')}</p>}
               {renderExerciseList(workout.exercises)}
             </>
           )}

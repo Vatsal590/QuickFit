@@ -12,3 +12,4 @@
 - [x] README section + translations
 - [ ] Step 6 weekly schedule – blocked: user declined enabling the weekly timer
 - [ ] Gymothy long-term recall and remote memory wipe – blocked: the memory provider rejects the stored key (403 memory_authorization_denied on recall, 403 scope_denied on delete); needs a key with recall and entity-delete permission
+- [x] Instant workout editing (signed-in screen untested): edit sets/reps/rest per exercise, and "Change my selections" returning to the form with choices kept

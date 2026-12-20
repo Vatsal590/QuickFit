@@ -14,3 +14,14 @@ export function swapOptions(target: Exercise, current: Exercise[], pool: Exercis
   const same = free.filter(e => groups(e).some(g => groups(target).includes(g)));
   return same.length ? same : free;
 }
+
+export const EDIT_LIMITS = { sets: [1, 10], reps: [1, 100], restTime: [0, 300] } as const;
+export type EditableField = keyof typeof EDIT_LIMITS;
+
+/** Keeps a hand-edited number whole and inside safe bounds; an empty or invalid entry keeps the old value. */
+export function clampEdit(field: EditableField, value: unknown, previous: number): number {
+  const n = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
+  if (!Number.isFinite(n)) return previous;
+  const [min, max] = EDIT_LIMITS[field];
+  return Math.min(max, Math.max(min, Math.round(n)));
+}

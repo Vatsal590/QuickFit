@@ -12,13 +12,15 @@ import { useTranslation } from '@/contexts/TranslationContext';
 interface WorkoutFormProps {
   onSubmit: (formData: WorkoutFormData) => void;
   previousWorkouts?: string[];
+  /** Selections to start from, so going back from a workout keeps them. */
+  initial?: WorkoutFormData | null;
 }
 
-const WorkoutForm = ({ onSubmit, previousWorkouts = [] }: WorkoutFormProps) => {
+const WorkoutForm = ({ onSubmit, previousWorkouts = [], initial }: WorkoutFormProps) => {
   const { toast } = useToast();
   const { t } = useTranslation();
   
-  const [formData, setFormData] = useState<WorkoutFormData>({
+  const [formData, setFormData] = useState<WorkoutFormData>(initial ?? {
     time: 30,
     equipment: ["none"],
     muscleGroups: ["full body"],

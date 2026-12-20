@@ -21,3 +21,19 @@ describe("swapping an exercise in a generated workout", () => {
     expect(r.workout.exercises.some(e => /squat|lunge/i.test(e.name))).toBe(true);
   });
 });
+
+import { clampEdit } from "../src/lib/workoutEdit";
+describe("editing sets, reps and rest by hand", () => {
+  test("keeps numbers whole and inside 1–10 sets, 1–100 reps, 0–300s rest", () => {
+    expect(clampEdit("sets", "4", 3)).toBe(4);
+    expect(clampEdit("sets", "99", 3)).toBe(10);
+    expect(clampEdit("reps", "0", 12)).toBe(1);
+    expect(clampEdit("reps", "12.6", 10)).toBe(13);
+    expect(clampEdit("restTime", "-5", 60)).toBe(0);
+    expect(clampEdit("restTime", "900", 60)).toBe(300);
+  });
+  test("an empty or invalid entry keeps the previous value", () => {
+    expect(clampEdit("sets", "", 3)).toBe(3);
+    expect(clampEdit("reps", "abc", 12)).toBe(12);
+  });
+});

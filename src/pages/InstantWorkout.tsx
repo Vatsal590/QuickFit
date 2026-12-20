@@ -11,7 +11,7 @@ import { useTranslation } from '@/contexts/TranslationContext';
 import { activityTracker } from '@/utils/activityTracker';
 import { supabase } from '@/integrations/supabase/client';
 import { rememberFact } from '@/lib/memory';
-import { swapOptions } from '@/lib/workoutEdit';
+import { swapOptions, clampEdit, EDIT_LIMITS, type EditableField } from '@/lib/workoutEdit';
 import type { TrainingAdjustments } from '@/lib/trainingProfile';
 import { useFitnessProfile } from '@/hooks/useFitnessProfile';
 import { personalTraining, personalNotes, allowsExercise, adjustExercise, capIntensity } from '@/lib/trainingProfile';
@@ -172,6 +172,11 @@ const InstantWorkout = () => {
     setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.map((ex, i) => (i === index ? next : ex)) });
   };
 
+  const handleEditExercise = (index: number, field: EditableField, value: string) => {
+    if (!currentWorkout) return;
+    setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.map((ex, i) => (i === index ? { ...ex, [field]: clampEdit(field, value, Number(ex[field]) || EDIT_LIMITS[field][0]) } : ex)) });
+  };
+
   const handleRemoveExercise = (index: number) => {
     if (!currentWorkout || currentWorkout.exercises.length <= 1) return;
     setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.filter((_, i) => i !== index) });
@@ -213,10 +218,12 @@ const InstantWorkout = () => {
               adaptationReason={adaptationReason}
               onSwapExercise={handleSwapExercise}
               onRemoveExercise={handleRemoveExercise}
+              onEditExercise={handleEditExercise}
             />
           ) : (
             <WorkoutForm 
               onSubmit={handleCreateWorkout}
+              initial={workoutPreferences}
             />
           )}
           {isGenerating && (
