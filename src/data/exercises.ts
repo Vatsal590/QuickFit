@@ -1243,16 +1243,6 @@ export const exercises: Exercise[] = [
     description: "Hold a light kettlebell upside down at chest height. Trace a slow ring around your head, keeping your ribs down, then reverse direction."
   },
   {
-    id: "barbell-push-press",
-    name: "Barbell Push Press",
-    muscleGroup: "shoulders",
-    equipment: ["barbell"],
-    sets: 4,
-    reps: 6,
-    restTime: 120,
-    description: "Hold the bar at your shoulders, dip your knees slightly, then drive up with your legs and press the bar overhead. Lower it back to your shoulders with control."
-  },
-  {
     id: "sit-to-stand",
     name: "Sit-to-Stand",
     muscleGroup: "legs",

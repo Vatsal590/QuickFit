@@ -36,7 +36,6 @@ export default function Mascot() {
   const [consented, setConsented] = useState<boolean | null>(null);
   const [live, setLive] = useState<LiveWorkout>(getLiveWorkout());
   const [bubble, setBubble] = useState<string | null>(null);
-  const lastTipFor = useRef<string | null>(null);
   const lastQuip = useRef<{ at: number | null; index: number | null }>({ at: null, index: null });
   const { pathname } = useLocation();
   const lastSend = useRef(0);
@@ -48,23 +47,6 @@ export default function Mascot() {
 
   useEffect(() => subscribeLiveWorkout(setLive), []);
 
-  // Live coaching: one tip each time the user opens a new exercise of their generated workout.
-  useEffect(() => {
-    const ex = live?.exercise;
-    if (!user || !live || !ex || lastTipFor.current === ex.name) return;
-    const id = setTimeout(async () => {
-      if (sending.current) return;
-      lastTipFor.current = ex.name;
-      const uid = user.id;
-      const { data } = await supabase.functions.invoke("mascot", { body: { action: "workout_tip", workout: live.title, exercise: ex.name, detail: ex.detail, context: getCoachContext(), sessionId: session.current, turnId: rid(), language } });
-      if (!data?.tip || account.current !== uid) return;
-      setMsgs((m) => [...m, { role: "bot", text: `${ex.name}: ${data.tip}` }]);
-      setBubble(data.tip);
-    }, 800);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, user]);
-
   // Landing page: gently invite visitors to ask a question (once per visit).
   useEffect(() => {
     if (pathname !== "/" || user || open || sessionStorage.getItem("mascot-invited")) return;
@@ -72,7 +54,7 @@ export default function Mascot() {
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, user, open]);
-  // Signed-in: an occasional closable one-liner from Gymothy (never during a live workout, where tips take the bubble).
+  // Signed-in: an occasional closable one-liner from Gymothy, paused during a live workout.
   useEffect(() => {
     if (!user || open || live) return;
     const id = setTimeout(() => {
@@ -94,7 +76,7 @@ export default function Mascot() {
     previousAccount.current = user?.id;
     setMsgs([]); setBubble(null); setConsented(null); setBusy(false); sending.current = false;
     previousRoute.current = undefined;
-    setRecallUnavailable(false); lastTipFor.current = null; lastQuip.current = { at: null, index: null }; session.current = rid();
+    setRecallUnavailable(false); lastQuip.current = { at: null, index: null }; session.current = rid();
     clearCoachContext(); setLive(null);
   }, [user?.id]);
 

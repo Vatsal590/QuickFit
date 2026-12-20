@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Workout } from '@/types';
-import { Clock, Dumbbell, Activity, Heart, CheckCircle, ArrowLeft, Timer, Play, RefreshCw, X } from 'lucide-react';
+import { Clock, Dumbbell, Activity, Heart, CheckCircle, ArrowLeft, Timer, Play, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import ExerciseTimer from './ExerciseTimer';
@@ -21,7 +21,6 @@ interface WorkoutDisplayProps {
   adaptationReason?: string | null;
   preferences?: WorkoutFormData | null;
   onSwapExercise?: (index: number) => void;
-  onRemoveExercise?: (index: number) => void;
   onEditExercise?: (index: number, field: EditableField, value: string) => void;
 }
 
@@ -31,7 +30,7 @@ interface CompletedExercise {
   restTimersCompleted: number;
 }
 
-const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, preferences, onSwapExercise, onRemoveExercise, onEditExercise }: WorkoutDisplayProps) => {
+const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, preferences, onSwapExercise, onEditExercise }: WorkoutDisplayProps) => {
   const [feel, setFeel] = useState<'easy' | 'just right' | 'hard' | undefined>(undefined);
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -549,11 +548,6 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
                   <RefreshCw className="h-4 w-4" />
                 </Button>
               )}
-              {!isWarmupOrCooldown && onRemoveExercise && exercises.length > 1 && (
-                <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 mr-1 text-muted-foreground" aria-label={`${t('Remove exercise')}: ${exercise.name}`} title={t('Remove exercise')} onClick={() => onRemoveExercise(index)}>
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
               </div>
               <DialogContent className="max-w-md">
                 <DialogHeader>
@@ -724,7 +718,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
           {activeSection === 'main' && (
             <>
               <h3 className="font-medium mb-3 text-lg">{t('Main Exercises')} ({workout.exercises.length})</h3>
-              {onSwapExercise && <p className="mb-3 text-xs text-muted-foreground">{t('Tap an exercise to change its sets, reps and rest. Use the arrows to swap it or the cross to remove it.')}</p>}
+              {onSwapExercise && <p className="mb-3 text-xs text-muted-foreground">{t('Tap an exercise to change its sets, reps and rest. Use the arrows to swap it.')}</p>}
               {renderExerciseList(workout.exercises)}
             </>
           )}

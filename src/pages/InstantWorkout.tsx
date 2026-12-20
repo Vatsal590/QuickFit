@@ -177,11 +177,6 @@ const InstantWorkout = () => {
     setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.map((ex, i) => (i === index ? { ...ex, [field]: clampEdit(field, value, Number(ex[field]) || EDIT_LIMITS[field][0]) } : ex)) });
   };
 
-  const handleRemoveExercise = (index: number) => {
-    if (!currentWorkout || currentWorkout.exercises.length <= 1) return;
-    setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.filter((_, i) => i !== index) });
-  };
-
   const handleCompleteWorkout = (workout: Workout, feel?: 'easy' | 'just right' | 'hard') => {
     activityTracker.trackWorkoutAction('complete', { workoutId: workout.id, title: workout.title });
     markWorkoutCompleted(workout.id);
@@ -217,7 +212,6 @@ const InstantWorkout = () => {
               onComplete={handleCompleteWorkout}
               adaptationReason={adaptationReason}
               onSwapExercise={handleSwapExercise}
-              onRemoveExercise={handleRemoveExercise}
               onEditExercise={handleEditExercise}
             />
           ) : (
