@@ -1,5 +1,4 @@
 import { ArrowUpRight, Brain, CalendarDays, Dumbbell, Footprints, ShieldCheck, Utensils } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/TranslationContext";
 import { MASCOT } from "@/config/mascot";
@@ -51,7 +50,6 @@ export default function CoachCompanion({ signedIn, live, context, hasConversatio
           </div>
           <p className="text-xs font-medium text-muted-foreground mb-1">{MASCOT.name}</p>
           <h3 className="text-xl font-semibold">{t(live ? "One rep at a time. I've got you." : "Let's make today count.")}</h3>
-          {!signedIn && <Button variant="link" size="sm" asChild className="mt-1 text-sm"><Link to="/auth" onClick={onClose}>{t("Personalise my coach")}<ArrowUpRight className="h-3.5 w-3.5" /></Link></Button>}
         </section>
       )}
       {!busy && (

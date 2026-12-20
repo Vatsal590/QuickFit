@@ -11,3 +11,4 @@
 - [x] Live workout tips, landing invite bubble, graceful fallback when Basira quota is exceeded
 - [x] README section + translations
 - [ ] Step 6 weekly schedule – blocked: user declined enabling the weekly timer
+- [ ] Gymothy long-term recall and remote memory wipe – blocked: the memory provider rejects the stored key (403 memory_authorization_denied on recall, 403 scope_denied on delete); needs a key with recall and entity-delete permission

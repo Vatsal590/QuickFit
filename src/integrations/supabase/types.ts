@@ -311,6 +311,22 @@ export type Database = {
         }
         Relationships: []
       }
+      memory_purge_queue: {
+        Row: {
+          created_at: string
+          entity_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entity_id: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

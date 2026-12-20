@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Workout } from '@/types';
-import { Clock, Dumbbell, Activity, Heart, CheckCircle, ArrowLeft, Timer, Play } from 'lucide-react';
+import { Clock, Dumbbell, Activity, Heart, CheckCircle, ArrowLeft, Timer, Play, RefreshCw, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import ExerciseTimer from './ExerciseTimer';
@@ -18,6 +18,8 @@ interface WorkoutDisplayProps {
   onComplete: (workout: Workout, feel?: 'easy' | 'just right' | 'hard') => void;
   adaptationReason?: string | null;
   preferences?: WorkoutFormData | null;
+  onSwapExercise?: (index: number) => void;
+  onRemoveExercise?: (index: number) => void;
 }
 
 interface CompletedExercise {
@@ -26,7 +28,7 @@ interface CompletedExercise {
   restTimersCompleted: number;
 }
 
-const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, preferences }: WorkoutDisplayProps) => {
+const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, preferences, onSwapExercise, onRemoveExercise }: WorkoutDisplayProps) => {
   const [feel, setFeel] = useState<'easy' | 'just right' | 'hard' | undefined>(undefined);
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -499,10 +501,11 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
             className="border rounded-lg overflow-hidden"
           >
             <Dialog>
+              <div className="flex items-center">
               <DialogTrigger asChild>
                 <button
                   onClick={() => focusExercise(exercise)}
-                  className="flex items-center justify-between w-full p-3 text-left hover:bg-gray-50 transition-colors cursor-pointer"
+                  className="flex items-center justify-between flex-1 min-w-0 p-3 text-left hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center">
                     <span className="bg-fitness-primary/10 text-fitness-primary w-7 h-7 rounded-full flex items-center justify-center text-sm mr-3">
@@ -538,6 +541,17 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
                   </div>
                 </button>
               </DialogTrigger>
+              {!isWarmupOrCooldown && onSwapExercise && (
+                <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground" aria-label={`${t('Swap exercise')}: ${exercise.name}`} title={t('Swap exercise')} onClick={() => onSwapExercise(index)}>
+                  <RefreshCw className="h-4 w-4" />
+                </Button>
+              )}
+              {!isWarmupOrCooldown && onRemoveExercise && exercises.length > 1 && (
+                <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 mr-1 text-muted-foreground" aria-label={`${t('Remove exercise')}: ${exercise.name}`} title={t('Remove exercise')} onClick={() => onRemoveExercise(index)}>
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+              </div>
               <DialogContent className="max-w-md">
                 <DialogHeader>
                   <DialogTitle>{exercise.name}</DialogTitle>
@@ -697,6 +711,7 @@ const WorkoutDisplay = ({ workout, onBack, onComplete, adaptationReason, prefere
           {activeSection === 'main' && (
             <>
               <h3 className="font-medium mb-3 text-lg">{t('Main Exercises')} ({workout.exercises.length})</h3>
+              {onSwapExercise && <p className="mb-3 text-xs text-muted-foreground">{t('Tap the arrows to swap an exercise or the cross to remove it.')}</p>}
               {renderExerciseList(workout.exercises)}
             </>
           )}

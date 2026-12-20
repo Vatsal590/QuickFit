@@ -31,7 +31,7 @@ export async function userCoachContext(uid: string, live: Record<string, unknown
     db.from('weight_entries').select('weight,recorded_date').eq('user_id',uid).order('recorded_date',{ascending:false}).limit(8),
     row?.consent_at ? db.from('coach_context').select('scope,snapshot,updated_at').eq('user_id',uid) : Promise.resolve({ data: [] }),
     row?.consent_at ? db.from('training_memory_notes').select('text,kind,occurred_at').eq('user_id',uid).order('occurred_at',{ascending:false}).limit(30) : Promise.resolve({ data: [] }),
-    row?.consent_at ? db.from('training_memory_notes').select('text,kind,occurred_at').eq('user_id',uid).in('kind',['pain','goal','preference','difficulty']).order('occurred_at',{ascending:false}).limit(30) : Promise.resolve({ data: [] }),
+    row?.consent_at ? db.from('training_memory_notes').select('text,kind,occurred_at').eq('user_id',uid).in('kind',['goal','preference','difficulty']).order('occurred_at',{ascending:false}).limit(30) : Promise.resolve({ data: [] }),
   ]);
   let facts: string[] = [];
   let memory = row?.consent_at ? 'unavailable' : 'off';

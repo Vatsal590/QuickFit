@@ -32,10 +32,10 @@ export default function MemorySettings() {
   }
   async function deleteAll() {
     setBusy(true);
-    const r = await memoryCall<{ deleted: boolean }>({ action: "delete" });
+    const r = await memoryCall<{ deleted: boolean; purged?: boolean }>({ action: "delete" });
     setBusy(false);
     if (!r?.deleted) return toast.error(t("Could not delete your memory right now. Please try again later."));
-    resetMemoryCache(); setAgree(false); toast.success(t("Your memory has been deleted")); load();
+    resetMemoryCache(); setAgree(false); toast.success(t(r.purged === false ? "Your memory is deleted from QuickFit and Gymothy can no longer use it. The final wipe at our memory provider is pending and will be retried." : "Your memory has been deleted")); load();
   }
 
   return (

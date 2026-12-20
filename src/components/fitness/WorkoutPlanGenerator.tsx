@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { adaptWorkout, rememberFact } from '@/lib/memory';
+import { rememberFact } from '@/lib/memory';
 import { setCoachContext, compactContext } from '@/lib/coachContext';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -70,9 +70,8 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
 
     setIsGenerating(true);
     try {
-      // Adapt the plan to remembered pain/injuries (falls back to the generic plan if memory is off).
-      const adaptation = await adaptWorkout('moderate', []);
-      const pains = Array.from(new Set([...selectedPains, ...((adaptation?.extraPains ?? []) as typeof selectedPains)]));
+      // Only the pain selected right now counts; earlier reports are history.
+      const pains = selectedPains;
       if (selectedPains.length) rememberFact('pain', `Reported ${selectedPains.join(', ')} when creating a 30-day plan`);
       const dailyWorkouts = generatePersonalizedPlan(profile, pains);
 
@@ -120,7 +119,7 @@ const WorkoutPlanGenerator = ({ isOpen, onClose, profile, onPlanGenerated }: Wor
 
       toast({
         title: "Plan generated successfully!",
-        description: [adaptation?.reason, ...notes].filter(Boolean).join(' ') || "Your personalized 30-day workout plan is ready to use."
+        description: notes.filter(Boolean).join(' ') || "Your personalized 30-day workout plan is ready to use."
       });
 
       window.dispatchEvent(new CustomEvent('planGenerated'));

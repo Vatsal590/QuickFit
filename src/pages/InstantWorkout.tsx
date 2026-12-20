@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PageContainer from '../components/layout/PageContainer';
 import WorkoutForm from '../components/workout/WorkoutForm';
 import WorkoutDisplay from '../components/workout/WorkoutDisplay';
@@ -10,8 +10,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from '@/contexts/TranslationContext';
 import { activityTracker } from '@/utils/activityTracker';
 import { supabase } from '@/integrations/supabase/client';
-import { adaptWorkout, rememberFact } from '@/lib/memory';
-import { exercises as allExercises } from '../data/exercises';
+import { rememberFact } from '@/lib/memory';
+import { swapOptions } from '@/lib/workoutEdit';
+import type { TrainingAdjustments } from '@/lib/trainingProfile';
 import { useFitnessProfile } from '@/hooks/useFitnessProfile';
 import { personalTraining, personalNotes, allowsExercise, adjustExercise, capIntensity } from '@/lib/trainingProfile';
 
@@ -27,6 +28,7 @@ const InstantWorkout = () => {
   const [adaptationReason, setAdaptationReason] = useState<string | null>(null);
   const { addWorkoutToHistory, markWorkoutCompleted } = useWorkoutHistory();
   const { profile } = useFitnessProfile();
+  const generation = useRef<{ form: WorkoutFormData; personal: TrainingAdjustments; swappedOut: string[] } | null>(null);
 
   const fetchCustomExercises = async (
     customEquipment: string,
@@ -63,19 +65,13 @@ const InstantWorkout = () => {
     setIsGenerating(true);
     
     try {
-      // Adapt to what the user really did (memory). Falls back to the generic plan if memory is off/unavailable.
-      const adaptation = await adaptWorkout(formData.intensity, formData.muscleGroups);
-      if (adaptation) {
-        formData = {
-          ...formData,
-          intensity: adaptation.intensity,
-          bodyPains: Array.from(new Set([...(formData.bodyPains || []), ...(adaptation.extraPains as BodyPain[])])),
-        };
-      }
+      // Built on the device from the current selections and the saved profile only: instant, and
+      // pain from an earlier session never comes back unless it is selected again.
       // Age, gender and the condition saved in the fitness profile
       const personal = personalTraining(profile);
       formData = { ...formData, intensity: capIntensity(formData.intensity, personal.intensityCap) };
-      setAdaptationReason([adaptation?.reason, ...personalNotes(personal, t)].filter(Boolean).join(' ') || null);
+      setAdaptationReason(personalNotes(personal, t).filter(Boolean).join(' ') || null);
+      generation.current = { form: formData, personal, swappedOut: [] };
       if (selectedPreferences.bodyPains && selectedPreferences.bodyPains.length > 0) {
         rememberFact('pain', `Reported ${selectedPreferences.bodyPains.join(', ')} before a workout`);
       }
@@ -120,16 +116,7 @@ const InstantWorkout = () => {
         .map(ex => adjustExercise(ex, personal, formData.intensity));
       
       // Combine base exercises with unique AI exercises
-      let combined = [...result.workout.exercises, ...uniqueCustomExercises];
-      // Repeat a movement the user struggled with (if it exists and is not excluded by pain)
-      const excludedNames = new Set(result.excludedExercises.map(e => e.exerciseName.toLowerCase()));
-      const hasEquipment = (ex: Exercise) => ex.equipment.every(eq => eq === 'none' || formData.equipment.includes(eq));
-      for (const name of adaptation?.repeat ?? []) {
-        const n = name.toLowerCase();
-        if (combined.some(ex => ex.name.toLowerCase().includes(n) || n.includes(ex.name.toLowerCase()))) continue;
-        const match = allExercises.find(ex => (ex.name.toLowerCase().includes(n) || n.includes(ex.name.toLowerCase())) && !excludedNames.has(ex.name.toLowerCase()) && hasEquipment(ex) && allowsExercise(ex, personal) && !(formData.bodyPains || []).length);
-        if (match && combined.length > 0) combined = [adjustExercise(match, personal, formData.intensity), ...combined.slice(0, -1)];
-      }
+      const combined = [...result.workout.exercises, ...uniqueCustomExercises];
       const finalWorkout = {
         ...result.workout,
         exercises: combined
@@ -168,6 +155,28 @@ const InstantWorkout = () => {
     }
   };
   
+  const handleSwapExercise = (index: number) => {
+    const g = generation.current;
+    const target = currentWorkout?.exercises[index];
+    if (!g || !currentWorkout || !target) return;
+    // Same rules as the generated workout: equipment, selected pain, age, gender and condition.
+    const pool = generateWorkout(g.form.time, g.form.intensity, g.form.muscleGroups, g.form.equipment, g.form.bodyPains, 200, g.personal).workout.exercises;
+    let options = swapOptions(target, currentWorkout.exercises, pool, g.swappedOut);
+    if (!options.length && g.swappedOut.length) { g.swappedOut = []; options = swapOptions(target, currentWorkout.exercises, pool); }
+    if (!options.length) {
+      toast({ title: t('No other exercise fits your selections') });
+      return;
+    }
+    const next = options[Math.floor(Math.random() * options.length)];
+    g.swappedOut.push(target.name);
+    setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.map((ex, i) => (i === index ? next : ex)) });
+  };
+
+  const handleRemoveExercise = (index: number) => {
+    if (!currentWorkout || currentWorkout.exercises.length <= 1) return;
+    setCurrentWorkout({ ...currentWorkout, exercises: currentWorkout.exercises.filter((_, i) => i !== index) });
+  };
+
   const handleCompleteWorkout = (workout: Workout, feel?: 'easy' | 'just right' | 'hard') => {
     activityTracker.trackWorkoutAction('complete', { workoutId: workout.id, title: workout.title });
     markWorkoutCompleted(workout.id);
@@ -202,6 +211,8 @@ const InstantWorkout = () => {
               }}
               onComplete={handleCompleteWorkout}
               adaptationReason={adaptationReason}
+              onSwapExercise={handleSwapExercise}
+              onRemoveExercise={handleRemoveExercise}
             />
           ) : (
             <WorkoutForm 
