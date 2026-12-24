@@ -499,9 +499,9 @@ const Landing = () => {
               role: t('Student'),
               text: t('Liked how so many features were there for free, even the AI fitness chatbot.')
             }, {
-              name: 'Vipul',
-              role: t('Father'),
-              text: t('The exercise animations make it so much easier to workout. I like the fitness blogs!')
+              name: 'Charles',
+              role: 'Founder - SAWM & Basira',
+              text: 'I love using QuickFit - it adapts to my lifestyle, goals, and limits perfectly!'
             }].map((review, idx) => <Card key={idx} className="group bg-white/80 backdrop-blur-sm hover:bg-white border-2 border-transparent hover:border-gray-200 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 animate-scale-in" style={{
               animationDelay: `${idx * 0.1}s`
             }}>
